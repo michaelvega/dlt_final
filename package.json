@@ -1,0 +1,16 @@
+{
+  "name": "retrodict-browser",
+  "version": "1.0.0",
+  "description": "Retrodict paradigm applied to browser agents — scientific debugging loop with ARIA snapshots, expectation checking, and escalation ladder",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "dotenv": "^17.4.2",
+    "openai": "^7.4.0",
+    "playwright": "^1.52.0"
+  }
+}
