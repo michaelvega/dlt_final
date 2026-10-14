@@ -1,0 +1,11 @@
+name: perovagent
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - ipykernel>=7.2
+  - pip:
+      - pydantic>=2.13
+      - pydantic-ai-slim[openai]>=2.32
+      - python-dotenv>=1.2
