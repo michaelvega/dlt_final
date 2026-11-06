@@ -1,0 +1,320 @@
+{
+ "google:gemini-3.6-flash": {
+  "n_attempts": 36,
+  "n_inputs": 36,
+  "n_answered": 22,
+  "statuses": {
+   "ok": 22,
+   "api_error": 1,
+   "not_attempted": 13
+  },
+  "api_error_rate": 0.3888888888888889,
+  "truncated_rate": 0.0,
+  "fenced_rate": 0.09090909090909091,
+  "parse_rate_strict": 0.5555555555555556,
+  "parse_rate": 0.6111111111111112,
+  "valid_rate": 0.0,
+  "n_valid": 0,
+  "valid_ci95": [
+   0.0,
+   0.09642183044857634
+  ],
+  "pass_at_k": 0.0,
+  "mean_reward": 0.18963611111111112,
+  "mean_reward_strict": 0.16870555555555555,
+  "groups": {
+   "file": 0.6111111111111112,
+   "chemistry": 0.36666666666666664,
+   "framework": 0.48147499999999993,
+   "inorganic": 0.40395833333333336,
+   "molecular": 0.31548055555555554,
+   "sterics": 0.4277777777777778,
+   "packing": 0.13969722222222222
+  },
+  "top_failures": [
+   [
+    "packing.density",
+    18
+   ],
+   [
+    "not_attempted",
+    13
+   ],
+   [
+    "chemistry.spacer_identity",
+    10
+   ],
+   [
+    "chemistry.hydrogens",
+    10
+   ],
+   [
+    "chemistry.charge_balance",
+    10
+   ],
+   [
+    "molecular.organic_angles",
+    7
+   ],
+   [
+    "framework.octahedra",
+    7
+   ],
+   [
+    "framework.corner_sharing",
+    7
+   ],
+   [
+    "framework.orientation_100",
+    7
+   ],
+   [
+    "sterics.contacts",
+    6
+   ]
+  ],
+  "model_versions": {
+   "gemini-3.6-flash": 22
+  },
+  "answered_between": [
+   "2026-11-05T06:57:09.665808+00:00",
+   "2026-11-06T08:48:57.198504+00:00"
+  ],
+  "output_tokens_median": 15907.0,
+  "evaluate_summary": {
+   "n": 22,
+   "split": "all",
+   "valid_rate": 0.0,
+   "rewards": {
+    "oracle": 0.2561227272727273,
+    "parse_only": 1.0,
+    "structural": 0.3103136363636363
+   },
+   "groups": {
+    "chemistry": 0.6,
+    "file": 1.0,
+    "framework": 0.7878681818181819,
+    "inorganic": 0.6610227272727273,
+    "molecular": 0.516240909090909,
+    "packing": 0.2285954545454546,
+    "sterics": 0.7000000000000001
+   },
+   "distribution_valid": {
+    "mean_BX": {
+     "n_inputs": 0,
+     "w1": null,
+     "median_generated": null,
+     "median_experimental": null
+    },
+    "variance": {
+     "n_inputs": 0,
+     "w1": null,
+     "median_generated": null,
+     "median_experimental": null
+    },
+    "mean_BXB": {
+     "n_inputs": 0,
+     "w1": null,
+     "median_generated": null,
+     "median_experimental": null
+    },
+    "oct_tilt": {
+     "n_inputs": 0,
+     "w1": null,
+     "median_generated": null,
+     "median_experimental": null
+    },
+    "oct_rotation": {
+     "n_inputs": 0,
+     "w1": null,
+     "median_generated": null,
+     "median_experimental": null
+    },
+    "BB_shear": {
+     "n_inputs": 0,
+     "w1": null,
+     "median_generated": null,
+     "median_experimental": null
+    },
+    "ammonium_depth": {
+     "n_inputs": 0,
+     "w1": null,
+     "median_generated": null,
+     "median_experimental": null
+    },
+    "NX_contacts": {
+     "n_inputs": 0,
+     "w1": null,
+     "median_generated": null,
+     "median_experimental": null
+    },
+    "tilt": {
+     "n_inputs": 0,
+     "w1": null,
+     "median_generated": null,
+     "median_experimental": null
+    },
+    "layer_offset": {
+     "n_inputs": 0,
+     "w1": null,
+     "median_generated": null,
+     "median_experimental": null
+    }
+   },
+   "evaluation_all": {
+    "n": 22,
+    "score": 0.18712378866081822,
+    "by_tier": {
+     "bounded": 0.3479362610602254,
+     "free": 0.08278783494524009,
+     "indirect": 0.21455072211197662
+    },
+    "structure_match": null,
+    "descriptors": {
+     "BB_shear": {
+      "score": 0.21887735733844008,
+      "median_signed": -3.0241227820400467,
+      "median_abs": 3.0241227820400467
+     },
+     "NX_contacts": {
+      "score": 0.2261904761904762,
+      "median_signed": -2.0,
+      "median_abs": 2.0
+     },
+     "ammonium_depth": {
+      "score": 0.0,
+      "median_signed": 2.403966359999999,
+      "median_abs": 2.403966359999999
+     },
+     "area_per_B": {
+      "score": 0.6178028815270197,
+      "median_signed": 0.023273837972718807,
+      "median_abs": 0.026066639312883333
+     },
+     "layer_offset": {
+      "score": 0.07743006483181662,
+      "median_signed": -0.4726500000000009,
+      "median_abs": 0.4726500000000009
+     },
+     "layer_spacing": {
+      "score": 0.01399896500767484,
+      "median_signed": 0.5273362009849759,
+      "median_abs": 0.5273362009849759
+     },
+     "mean_BX": {
+      "score": 0.3791884065182979,
+      "median_signed": -0.025156152592607395,
+      "median_abs": 0.027525850185437406
+     },
+     "mean_BXB": {
+      "score": 0.24547973362319003,
+      "median_signed": 18.102750188159263,
+      "median_abs": 18.102750188159263
+     },
+     "oct_rotation": {
+      "score": 0.17102937579096944,
+      "median_signed": -7.679473497688879,
+      "median_abs": 7.679473497688879
+     },
+     "oct_tilt": {
+      "score": 0.2975262576821193,
+      "median_signed": -5.565011483858978,
+      "median_abs": 5.565011483858978
+     },
+     "tilt": {
+      "score": 0.06345102482931753,
+      "median_signed": -18.566897798288103,
+      "median_abs": 19.747266133627626
+     },
+     "variance": {
+      "score": 0.304183257418924,
+      "median_signed": -11.833126849107353,
+      "median_abs": 16.420971627689887
+     },
+     "volume_per_B": {
+      "score": 0.029309699411891533,
+      "median_signed": 0.5752333608733506,
+      "median_abs": 0.5752333608733506
+     }
+    }
+   },
+   "evaluation_valid": {
+    "n": 0,
+    "score": null,
+    "by_tier": {
+     "bounded": null,
+     "free": null,
+     "indirect": null
+    },
+    "structure_match": null,
+    "descriptors": {
+     "BB_shear": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "NX_contacts": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "ammonium_depth": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "area_per_B": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "layer_offset": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "layer_spacing": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "mean_BX": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "mean_BXB": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "oct_rotation": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "oct_tilt": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "tilt": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "variance": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     },
+     "volume_per_B": {
+      "score": null,
+      "median_signed": null,
+      "median_abs": null
+     }
+    }
+   }
+  }
+ }
+}

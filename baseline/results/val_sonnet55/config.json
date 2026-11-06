@@ -1,0 +1,59 @@
+{
+ "split": "validation",
+ "n": 1,
+ "models": [
+  "claude-sonnet-5-5"
+ ],
+ "input_groups": [
+  "70",
+  "110",
+  "127",
+  "133",
+  "136",
+  "148",
+  "149",
+  "151",
+  "164",
+  "175",
+  "240",
+  "241",
+  "326",
+  "330",
+  "370",
+  "396",
+  "411",
+  "413",
+  "420",
+  "494",
+  "553",
+  "554",
+  "557",
+  "596",
+  "597",
+  "603",
+  "608",
+  "609",
+  "610",
+  "626",
+  "627",
+  "628",
+  "630",
+  "638",
+  "655",
+  "687"
+ ],
+ "settings": {
+  "max_tokens": 65536,
+  "thinking": "high"
+ },
+ "temperature": "provider default (not set)",
+ "seed": "attempt_seed(input_group, sample): sha256 -> 31-bit int",
+ "checker_version": "4.1",
+ "created": "2026-11-06T09:35:12.449649+00:00",
+ "libraries": {
+  "pydantic-ai-slim": "2.63.0",
+  "google-genai": "2.34.0",
+  "openai": "3.41.0",
+  "anthropic": "2.3.0"
+ }
+}

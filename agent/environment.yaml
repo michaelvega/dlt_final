@@ -5,7 +5,15 @@ dependencies:
   - python=3.12
   - pip
   - ipykernel>=7.2
+  # sft_data/checker.py + evaluate.py
+  - numpy
+  - scipy
+  - networkx
+  - pymatgen
+  - ase
+  - rdkit
+  - psutil      # baseline/run_baseline.py: run lock and stop (falls back to /proc on Linux)
   - pip:
       - pydantic>=2.13
-      - pydantic-ai-slim[openai]>=2.32
+      - pydantic-ai-slim[openai,anthropic,google]>=2.32
       - python-dotenv>=1.2

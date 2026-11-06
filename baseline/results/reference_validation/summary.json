@@ -1,0 +1,264 @@
+{
+ "reference": {
+  "n_attempts": 36,
+  "n_inputs": 36,
+  "api_error_rate": 0.0,
+  "truncated_rate": 0.0,
+  "fenced_rate": 0.0,
+  "parse_rate_strict": 1.0,
+  "parse_rate": 1.0,
+  "valid_rate": 1.0,
+  "valid_ci95": [
+   0.9035781695514236,
+   1.0
+  ],
+  "pass_at_k": 1.0,
+  "mean_reward": 0.9994222222222222,
+  "mean_reward_strict": 0.9994222222222222,
+  "groups": {
+   "file": 1.0,
+   "chemistry": 1.0,
+   "framework": 1.0,
+   "inorganic": 0.9966916666666665,
+   "molecular": 0.9991833333333333,
+   "sterics": 1.0,
+   "packing": 1.0
+  },
+  "top_failures": [],
+  "evaluate_summary": {
+   "n": 36,
+   "split": "all",
+   "valid_rate": 1.0,
+   "rewards": {
+    "oracle": 0.9995666666666667,
+    "parse_only": 1.0,
+    "structural": 0.9994222222222222
+   },
+   "groups": {
+    "chemistry": 1.0,
+    "file": 1.0,
+    "framework": 1.0,
+    "inorganic": 0.9966916666666665,
+    "molecular": 0.9991833333333334,
+    "packing": 1.0,
+    "sterics": 1.0
+   },
+   "distribution_valid": {
+    "mean_BX": {
+     "n_inputs": 36,
+     "w1": 0.0005136722718276675,
+     "median_generated": 3.171483935386896,
+     "median_experimental": 3.171185974010129
+    },
+    "variance": {
+     "n_inputs": 36,
+     "w1": 1.514718727465239,
+     "median_generated": 12.24637537433215,
+     "median_experimental": 13.160809069213977
+    },
+    "mean_BXB": {
+     "n_inputs": 36,
+     "w1": 0.20586811946613734,
+     "median_generated": 155.21857085154681,
+     "median_experimental": 157.2185301966691
+    },
+    "oct_tilt": {
+     "n_inputs": 36,
+     "w1": 0.036490556306252336,
+     "median_generated": 5.702970934511693,
+     "median_experimental": 6.100706821022984
+    },
+    "oct_rotation": {
+     "n_inputs": 36,
+     "w1": 0.09880936549119339,
+     "median_generated": 10.694432802810379,
+     "median_experimental": 10.457968024484371
+    },
+    "BB_shear": {
+     "n_inputs": 36,
+     "w1": 0.024522028209262255,
+     "median_generated": 2.221355589437092,
+     "median_experimental": 2.6323353748108413
+    },
+    "ammonium_depth": {
+     "n_inputs": 35,
+     "w1": 0.008527442535339946,
+     "median_generated": 2.6849369999999984,
+     "median_experimental": 2.7863035209723686
+    },
+    "NX_contacts": {
+     "n_inputs": 35,
+     "w1": 0.02142857142857138,
+     "median_generated": 4.0,
+     "median_experimental": 4.0
+    },
+    "tilt": {
+     "n_inputs": 36,
+     "w1": 0.05883023295890403,
+     "median_generated": 29.703490333924755,
+     "median_experimental": 28.952576802870162
+    },
+    "layer_offset": {
+     "n_inputs": 36,
+     "w1": 0.002263988306169789,
+     "median_generated": 0.48727387718221776,
+     "median_experimental": 0.4744455709190152
+    }
+   },
+   "evaluation_all": {
+    "n": 36,
+    "score": 1.0,
+    "by_tier": {
+     "bounded": 1.0,
+     "free": 1.0,
+     "indirect": 1.0
+    },
+    "structure_match": null,
+    "descriptors": {
+     "BB_shear": {
+      "score": 1.0,
+      "median_signed": -2.6645352591003757e-15,
+      "median_abs": 1.8532831329132193e-05
+     },
+     "NX_contacts": {
+      "score": 1.0,
+      "median_signed": 0.0,
+      "median_abs": 0.0
+     },
+     "ammonium_depth": {
+      "score": 1.0,
+      "median_signed": 2.6645352591003757e-15,
+      "median_abs": 2.087778435466703e-06
+     },
+     "area_per_B": {
+      "score": 1.0,
+      "median_signed": 0.0,
+      "median_abs": 5.97151651008704e-17
+     },
+     "layer_offset": {
+      "score": 1.0,
+      "median_signed": 0.0,
+      "median_abs": 3.485423160635992e-06
+     },
+     "layer_spacing": {
+      "score": 1.0,
+      "median_signed": 1.4605519092483773e-16,
+      "median_abs": 3.6907365273155196e-16
+     },
+     "mean_BX": {
+      "score": 1.0,
+      "median_signed": 3.935297979462682e-05,
+      "median_abs": 9.124538930471715e-05
+     },
+     "mean_BXB": {
+      "score": 1.0,
+      "median_signed": -1.1707025038276697e-05,
+      "median_abs": 0.0057376305992420384
+     },
+     "oct_rotation": {
+      "score": 1.0,
+      "median_signed": 1.026310888041504e-05,
+      "median_abs": 0.0018040276187019089
+     },
+     "oct_tilt": {
+      "score": 1.0,
+      "median_signed": -7.523478631393798e-05,
+      "median_abs": 0.0020853380844442215
+     },
+     "tilt": {
+      "score": 1.0,
+      "median_signed": -1.5987211554602254e-14,
+      "median_abs": 8.365301572155204e-05
+     },
+     "variance": {
+      "score": 1.0,
+      "median_signed": 0.003012368152795375,
+      "median_abs": 0.015393983448693582
+     },
+     "volume_per_B": {
+      "score": 1.0,
+      "median_signed": 0.0,
+      "median_abs": 3.035882813379792e-07
+     }
+    }
+   },
+   "evaluation_valid": {
+    "n": 36,
+    "score": 1.0,
+    "by_tier": {
+     "bounded": 1.0,
+     "free": 1.0,
+     "indirect": 1.0
+    },
+    "structure_match": null,
+    "descriptors": {
+     "BB_shear": {
+      "score": 1.0,
+      "median_signed": -2.6645352591003757e-15,
+      "median_abs": 1.8532831329132193e-05
+     },
+     "NX_contacts": {
+      "score": 1.0,
+      "median_signed": 0.0,
+      "median_abs": 0.0
+     },
+     "ammonium_depth": {
+      "score": 1.0,
+      "median_signed": 2.6645352591003757e-15,
+      "median_abs": 2.087778435466703e-06
+     },
+     "area_per_B": {
+      "score": 1.0,
+      "median_signed": 0.0,
+      "median_abs": 5.97151651008704e-17
+     },
+     "layer_offset": {
+      "score": 1.0,
+      "median_signed": 0.0,
+      "median_abs": 3.485423160635992e-06
+     },
+     "layer_spacing": {
+      "score": 1.0,
+      "median_signed": 1.4605519092483773e-16,
+      "median_abs": 3.6907365273155196e-16
+     },
+     "mean_BX": {
+      "score": 1.0,
+      "median_signed": 3.935297979462682e-05,
+      "median_abs": 9.124538930471715e-05
+     },
+     "mean_BXB": {
+      "score": 1.0,
+      "median_signed": -1.1707025038276697e-05,
+      "median_abs": 0.0057376305992420384
+     },
+     "oct_rotation": {
+      "score": 1.0,
+      "median_signed": 1.026310888041504e-05,
+      "median_abs": 0.0018040276187019089
+     },
+     "oct_tilt": {
+      "score": 1.0,
+      "median_signed": -7.523478631393798e-05,
+      "median_abs": 0.0020853380844442215
+     },
+     "tilt": {
+      "score": 1.0,
+      "median_signed": -1.5987211554602254e-14,
+      "median_abs": 8.365301572155204e-05
+     },
+     "variance": {
+      "score": 1.0,
+      "median_signed": 0.003012368152795375,
+      "median_abs": 0.015393983448693582
+     },
+     "volume_per_B": {
+      "score": 1.0,
+      "median_signed": 0.0,
+      "median_abs": 3.035882813379792e-07
+     }
+    }
+   }
+  }
+ }
+}
