@@ -1,0 +1,79 @@
+# CLAUDE.md
+
+## What this repository is
+
+A static, single-page demo of the **dataset-learning-v2** automated prompt
+optimization (APO) loop from Procept Foundry. The browser agent and synthetic
+data tools have been removed. There is **no backend**: the engine runs in the
+browser against a WASM SQLite database persisted to IndexedDB, and LLM calls go
+directly from the browser to OpenRouter using the user's own key (BYOK).
+
+## Commands
+
+```bash
+npm install                 # root: dotenv for the optional CLI
+npm --prefix web install    # web: React, Vite, sql.js
+npm run dev                 # Vite dev server on :5173 — no backend terminal
+npm run build               # static build -> web/dist
+npm run preview             # serve the production build locally
+
+npm run smoke               # Node CLI sanity run (needs OPENROUTER_API_KEY)
+npm run frontier            # Node CLI experiment (needs DL_CSV_PATH)
+npm run research            # Node CLI experiment (needs DL_CSV_PATH)
+npm run research:sample     # Node CLI experiment (needs DL_CSV_PATH)
+```
+
+## Architecture
+
+- `src/dataset-learning-v2/engine.js` — epoch loop, sampling, candidate
+  construction, gate, restart. Shared by browser and CLI.
+- `agents.js`, `metrics.js`, `prompts.js`, `schema.js` — shared, environment
+  agnostic. Do not import `node:*` or browser globals here.
+- `db.js` — Node data layer (`node:sqlite`).
+- `web/src/engine/db.browser.js` — browser data layer (`sql.js` WASM +
+  IndexedDB). It is a copy of the query layer with a different driver; keep it
+  in sync with `db.js` when changing exported queries.
+- `llm.js` — Node OpenRouter client (reads `.env` via dotenv).
+- `web/src/engine/llm.browser.js` — browser OpenRouter client (key/model/base
+  URL in `localStorage`, keys under `procept-foundry.*`).
+- `http.js` — legacy Node API handlers; not imported by the web app.
+- `web/src/api.js` — browser adapter replacing `http.js`; keeps the response
+  shapes the React page expects.
+- `web/vite.config.js` — swaps `./db.js` → `web/src/engine/db.browser.js` and
+  `./llm.js` → `web/src/engine/llm.browser.js` for imports originating in the
+  engine directory. `base: './'` makes the build work at any GitHub Pages path.
+- `data/` — sample CSVs shared by the CLI and the web demo. The Vite
+  `sampleDataPlugin` serves `/data/*` in dev and copies the folder into
+  `web/dist/data/` at build time. The Quick start **FrontierScience** and
+  **ResearchRubrics** preset buttons fetch those files: each preset creates a
+  demo project, fills the project form, and uploads the matching sample CSV,
+  leaving **Start** to the user.
+
+The UI is `web/src/pages/DatasetLearningV2.jsx`; the shell (`App.jsx`) is a
+single page with no router and no sidebar.
+
+## Editing rules
+
+- Do **not** reintroduce a Node server, `/api` routes, Express, or a proxy.
+- Do **not** put a secret in the bundle; the demo is BYOK by design.
+- Algorithm changes belong in the shared engine files so the CLI and the web
+  build stay identical.
+- Schema changes go in `schema.js`; driver-specific changes go in both
+  `db.js` and `web/src/engine/db.browser.js`.
+- The `http.js` file is reference-only. New browser behavior belongs in
+  `web/src/api.js`.
+- Sample datasets live in `data/`; the build copies them automatically. Do not
+  add a second copy under `web/public/`.
+
+## Verification
+
+```bash
+node --check src/dataset-learning-v2/<file>.js   # touched Node files
+npm run build                                     # catches import/bundling errors
+ls web/dist/data                                  # sample CSVs must be present
+npm run preview                                   # optional manual check
+```
+
+The browser data layer loads asynchronously: any new API entry point must
+`await initDb()` before calling `db.*`. The page already does this through
+`web/src/api.js`.

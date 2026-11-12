@@ -178,20 +178,25 @@ export async function diagnose({ taxonomyRules, wrongRows, taxonomyHistoryText }
 }
 
 /**
- * Rewrite the taxonomy to address the diagnostician's root causes. Sees the
- * wrong rows (with score / maxScore / plain sample answer) and the root causes;
- * blind to the rubric, per-criterion dock, prior history, and scorecards.
+ * Rewrite the taxonomy to address the diagnostician's root causes. By default
+ * sees the wrong rows (with score / maxScore / plain sample answer) and the
+ * root causes; blind to the rubric, per-criterion dock, prior history, and
+ * scorecards. With `showDock`, the rows carry the rubric dock (criterion,
+ * points, reason) instead; the full rubric is still withheld.
+ * @param {Object} args
+ * @param {boolean} [args.showDock=false]
  * @returns {Promise<{reasoning: string, edits: Array<Object>}>}
  */
-export async function rewrite({ taxonomyRules, wrongRows, rootCauses, editBudget, taxonomyHistoryText }) {
+export async function rewrite({ taxonomyRules, wrongRows, rootCauses, editBudget, taxonomyHistoryText, showDock = false }) {
   const { parsed } = await runJsonLLM({
-    systemPrompt: buildProposerSystemPrompt(),
+    systemPrompt: buildProposerSystemPrompt(showDock),
     userContent: buildProposerUserContent({
       taxonomyText: buildTaxonomyText(taxonomyRules),
       wrongRowsText: buildWrongRowsText(wrongRows),
       rootCausesText: buildRootCausesText(rootCauses),
       editBudget,
       taxonomyHistoryText,
+      showDock,
     }),
     parse: parseReasoningEdits,
   })
@@ -302,13 +307,17 @@ function toRootCauses(value) {
   return causes
 }
 
-function parseGrading(json, fallbackTotal) {
+export function parseGrading(json, fallbackTotal) {
   const obj = parseJsonObject(json)
+  const trueTotal = fallbackTotal > 0 ? fallbackTotal : 0
   if (!obj || Array.isArray(obj)) {
-    return { score: 0, total: fallbackTotal > 0 ? fallbackTotal : 0, dock: [] }
+    return { score: 0, total: trueTotal, dock: [] }
   }
 
-  const total = positiveNumber(obj.total, fallbackTotal > 0 ? fallbackTotal : 0)
+  // The rubric's positive-weight sum is the true denominator. The grader's
+  // reported total is only a fallback when the rubric has no usable weights, so
+  // a grader that under-reports 56 for a 71-point rubric cannot shrink the total.
+  const total = trueTotal > 0 ? trueTotal : positiveNumber(obj.total, 0)
   const score = total > 0 ? Math.min(Math.max(Number(obj.score) || 0, 0), total) : 0
   return { score, total, dock: toDock(obj.dock) }
 }
@@ -320,7 +329,7 @@ function parseGrading(json, fallbackTotal) {
  * @param {string|undefined} rubric
  * @returns {number}
  */
-function rubricTotalFromText(rubric) {
+export function rubricTotalFromText(rubric) {
   if (!rubric || typeof rubric !== 'string') return 0
   try {
     const parsed = JSON.parse(rubric)

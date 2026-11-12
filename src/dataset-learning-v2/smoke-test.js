@@ -12,8 +12,8 @@
  */
 
 import { rmSync } from 'node:fs'
+import { DB_PATH } from './cli-paths.js'
 
-const DB_PATH = '/Users/silibama/Documents/dreambox/retrodict-browser/dataset-learning-v2.db'
 const PROJECT_ID = 'smoke'
 const NUM_EPOCHS = 2
 
@@ -70,12 +70,7 @@ function printScorecards(cards) {
   }
   for (const card of cards) {
     console.log(
-      `  rule ${card.rule_id}: cited=${card.times_cited} ` +
-        `correct_when_cited=${card.correct_when_cited} ` +
-        `incorrect_when_cited=${card.incorrect_when_cited} ` +
-        `correct_when_not=${card.correct_when_not_cited} ` +
-        `incorrect_when_not=${card.incorrect_when_not_cited} ` +
-        `shrinkage=${Number(card.shrinkage_association).toFixed(3)}`
+      `  rule ${card.rule_id}: shrinkage=${Number(card.shrinkage_association).toFixed(3)}`
     )
   }
 }

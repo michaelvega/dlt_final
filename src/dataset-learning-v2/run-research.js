@@ -8,9 +8,9 @@
  */
 
 import { rmSync, readFileSync } from 'node:fs'
+import { DB_PATH, bundledData, envPath } from './cli-paths.js'
 
-const DB_PATH = '/Users/silibama/Documents/dreambox/retrodict-browser/dataset-learning-v2.db'
-const CSV_PATH = '/Users/silibama/Documents/dreambox/researchrubricstestdata/processed_data.csv'
+const CSV_PATH = envPath('DL_CSV_PATH', bundledData('research-sample.csv'))
 const PROJECT_ID = 'research-test'
 const NUM_EPOCHS = 2
 

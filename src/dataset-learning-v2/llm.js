@@ -5,6 +5,8 @@
  * model, and API key come from env with the Qwen3-VL-8B defaults baked in:
  *   - LLM_BASE_URL        (default https://openrouter.ai/api/v1)
  *   - LLM_MODEL           (default qwen/qwen3.8-flash)
+ *   - LLM_MAX_TOKENS      (default 100000; lower it for models with a smaller
+ *                          max-completion limit, e.g. Gemini Flash-Lite 65535)
  *   - OPENROUTER_API_KEY  (required, from env / .env)
  *
  * The wire body maps snake_case -> camelCase on the response. Transient
@@ -12,11 +14,17 @@
  * backoff.
  */
 
+// CLI convenience: load OPENROUTER_API_KEY / LLM_MODEL / LLM_BASE_URL from a
+// local .env when a developer runs one of the Node scripts. The browser build
+// aliases this module to llm.browser.js and never imports dotenv.
+import 'dotenv/config'
+
 const DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1'
 const DEFAULT_MODEL = 'qwen/qwen3.8-flash'
 const DEFAULT_PROVIDER = 'openai'
 
-const DEFAULT_MAX_TOKENS = 100000
+const DEFAULT_MAX_TOKENS =
+  Number(process.env.LLM_MAX_TOKENS) > 0 ? Number(process.env.LLM_MAX_TOKENS) : 100000
 const DEFAULT_TEMPERATURE = 0.7
 const DEFAULT_TIMEOUT_MS = 120_000
 const MAX_RETRIES = 5
@@ -28,6 +36,16 @@ const RETRYABLE_CODES = new Set([
   'ECONNREFUSED',
   'ETIMEDOUT',
   'ENOTFOUND',
+  'EAI_AGAIN',
+  'ENETUNREACH',
+  'EHOSTUNREACH',
+  'ECONNABORTED',
+  'UND_ERR_SOCKET',
+  'UND_ERR_CLOSED',
+  'UND_ERR_CONNECT_TIMEOUT',
+  'UND_ERR_HEADERS_TIMEOUT',
+  'UND_ERR_BODY_TIMEOUT',
+  'ERR_SOCKET_CONNECTION_TIMEOUT',
 ])
 
 function resolveBaseUrl() {
@@ -61,11 +79,16 @@ function isRetryableNetworkError(err) {
   if (err.name === 'AbortError' || err.name === 'TimeoutError') return true
   if (err.code && RETRYABLE_CODES.has(err.code)) return true
   if (err.message === 'socket hang up') return true
-  // fetch wraps the underlying system error in a TypeError with `.cause`.
+  // Undici surfaces connection resets as `TypeError: fetch failed` with the
+  // real code/message on `.cause`.
+  if (err.name === 'TypeError' && /fetch failed/i.test(err.message)) return true
+  if (/other side closed|terminated/i.test(err.message)) return true
   const cause = err.cause
   if (cause instanceof Error) {
     if (cause.code && RETRYABLE_CODES.has(cause.code)) return true
-    if (cause.message === 'socket hang up') return true
+    if (cause.message && /socket hang up|other side closed|terminated|fetch failed/i.test(cause.message)) {
+      return true
+    }
   }
   return false
 }
@@ -123,6 +146,9 @@ export async function chatCompletion(messages, config) {
         const err = new Error(`LLM returned ${res.status}: ${res.body.slice(0, 500)}`)
         if (isRetryableStatus(res.status)) {
           lastErr = err
+          if (attempt < maxRetries) {
+            console.warn(`[llm] retry ${attempt + 1}/${maxRetries} after HTTP ${res.status}`)
+          }
           continue
         }
         throw err
@@ -154,6 +180,10 @@ export async function chatCompletion(messages, config) {
     } catch (err) {
       lastErr = err
       if (!isRetryableNetworkError(err)) throw err
+      if (attempt < maxRetries) {
+        const code = err.code || err.cause?.code || err.name
+        console.warn(`[llm] retry ${attempt + 1}/${maxRetries} after ${code}: ${err.message}`)
+      }
       // fall through and retry
     }
   }

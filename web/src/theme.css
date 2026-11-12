@@ -389,7 +389,7 @@ label input, label select, label textarea { margin-top: 4px; font-weight: 400; }
 /* chart axis grid — SVG stroke reads var(--line); nudge to 12% white */
 .dl-chart svg line { stroke: rgba(255, 255, 255, 0.12); }
 
-/* ── generic page (Synthetic Data) ──────────────────────────────────────── */
+/* ── generic page ───────────────────────────────────────────────────────── */
 
 .page { padding: 28px; max-width: 1280px; }
 
@@ -832,6 +832,8 @@ ul.run-list { list-style: none; margin: 0; padding: 0; }
   margin-top: 8px;
 }
 .dl-statusline { color: var(--dim); font-size: 13px; }
+
+.catalog-table td .badge { white-space: nowrap; }
 
 /* ── responsive ─────────────────────────────────────────────────────────── */
 

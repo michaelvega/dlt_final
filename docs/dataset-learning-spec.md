@@ -1,9 +1,12 @@
 # Dataset Learning — Build Spec
 
-A new "dataset learning" capability inside `retrodict-browser`. It ports the
+> Historical v1 build spec. The current engine is `src/dataset-learning-v2/`;
+> see `CONTRACT-V3.md` for the current agent boundaries and gate behavior.
+
+A new "dataset learning" capability inside the app. It ports the
 **automated prompt optimization (APO)** algorithm from the gold-miner reference
-app (`/Users/silibama/Documents/dreambox/gold-miner`) into this app as a plain
-ESM JavaScript module + a new React page — with **zero Pinterest references**.
+app into this app as a plain ESM JavaScript module + a new React page — with
+**zero Pinterest references**.
 
 ## 1. Hard rules (non-negotiable)
 

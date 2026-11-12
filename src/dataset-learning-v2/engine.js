@@ -21,7 +21,6 @@ import {
   getRowIdsBySplit,
   getLatestAcceptedVersion,
   insertTaxonomyVersion,
-  updateTaxonomyVersion,
   insertEpoch,
   getEpoch,
   listEpochs,
@@ -44,9 +43,13 @@ import {
 import { renderTemplate, buildOutputFormatText, buildTaxonomyHistoryText } from './prompts.js'
 import { runStudent, gradeStudent, diagnose, rewrite, runMeta } from './agents.js'
 
-// Concurrency for the per-row LLM fan-out. Paid OpenRouter endpoint verified to
-// tolerate 15 parallel calls without rate-limiting.
-const CONCURRENCY = 15
+// Concurrency for the per-row LLM fan-out. Default 15; override with
+// DL_CONCURRENCY for a slower, gentler run on a rate-limited shared pool.
+// Optional chaining keeps this safe in the browser build, where process is
+// undefined.
+const CONCURRENCY = Number(globalThis.process?.env?.DL_CONCURRENCY) > 0
+  ? Number(globalThis.process.env.DL_CONCURRENCY)
+  : 15
 
 // Consecutive-rejection count handed to the meta agent. runEpoch has no attempt
 // parameter in the contract, so runAll publishes it here before each call.
@@ -489,9 +492,13 @@ function sampleAnswerFor(project, payload, goldenAnswer) {
  * One epoch of the training loop. See CONTRACT-V3.md section 5.
  * @param {string} projectId
  * @param {number} epoch
+ * @param {object} [opts]
+ * @param {boolean} [opts.showDockToRewriter=false] Give the rewriter the
+ *   grader's per-criterion dock for wrong rows (never the full rubric or the
+ *   sample answer). Default behavior is unchanged.
  * @returns {Promise<object>} epoch summary
  */
-export async function runEpoch(projectId, epoch) {
+export async function runEpoch(projectId, epoch, opts = {}) {
   const project = getProject(projectId)
   if (!project) throw new Error(`runEpoch: unknown project ${projectId}`)
 
@@ -548,6 +555,7 @@ export async function runEpoch(projectId, epoch) {
       score: grade.score,
       maxScore: grade.total,
       sampleAnswer: sampleAnswerFor(project, payload, goldenAnswer),
+      dock: grade.dock,
       isCorrect: openEnded ? grade.continuousCorrect === true : grade.correct === true,
     }
   })
@@ -560,9 +568,10 @@ export async function runEpoch(projectId, epoch) {
     : computeClosedAccuracy(rows.map((row) => ({ correct: row.isCorrect })))
   let rewriterEdits = []
   if (wrongRows.length >= 2) {
-    // The diagnostician is blind to score and to the sample answer, so it gets
-    // only the row id, the problem, and the student's wrong answer; the rewriter
-    // gets the full rows (score / maxScore / plain sample answer included).
+    // The diagnostician is blind to score, dock, and sample answer, so it gets
+    // only the row id, the problem, and the student's wrong answer. The rewriter
+    // gets the full rows by default (score / maxScore / plain sample answer);
+    // in dock-only mode it gets the rubric dock instead of the sample answer.
     const diagnosableRows = wrongRows.map((row) => ({
       row_id: row.row_id,
       problem: row.problem,
@@ -571,7 +580,35 @@ export async function runEpoch(projectId, epoch) {
     const taxonomyHistoryText = buildTaxonomyHistoryText(listEpochs(projectId))
     const diagnosis = await diagnose({ taxonomyRules: baselineRules, wrongRows: diagnosableRows, taxonomyHistoryText })
     const rootCauses = diagnosis?.rootCauses ?? []
-    const rewritten = await rewrite({ taxonomyRules: baselineRules, wrongRows, rootCauses, editBudget, taxonomyHistoryText })
+    const showDock = opts.showDockToRewriter === true
+    // In dock-only mode the rewriter must receive the dock and nothing else
+    // rubric-derived: no full rubric, no sample answer, no correctness flag.
+    const rewriterRows = showDock
+      ? wrongRows.map((row) => ({
+          row_id: row.row_id,
+          problem: row.problem,
+          studentAnswer: row.studentAnswer,
+          score: row.score,
+          maxScore: row.maxScore,
+          dock: row.dock,
+        }))
+      : wrongRows.map((row) => ({
+          row_id: row.row_id,
+          problem: row.problem,
+          studentAnswer: row.studentAnswer,
+          score: row.score,
+          maxScore: row.maxScore,
+          sampleAnswer: row.sampleAnswer,
+          isCorrect: row.isCorrect,
+        }))
+    const rewritten = await rewrite({
+      taxonomyRules: baselineRules,
+      wrongRows: rewriterRows,
+      rootCauses,
+      editBudget,
+      taxonomyHistoryText,
+      showDock,
+    })
     rewriterEdits = rewritten?.edits ?? []
   }
   appendLog(
@@ -719,9 +756,10 @@ export async function runEpoch(projectId, epoch) {
     insertScorecard(card)
   }
 
-  // Accept or roll back. Rejection is otherwise automatic: the baseline for the
-  // next epoch is always read from the latest *accepted* version, so a rejected
-  // candidate's edits are discarded and never accumulate.
+  // Accept the candidate when the gate passes. On rejection the candidate is
+  // left unaccepted (rejected candidate discarded; baseline unchanged): the
+  // baseline for the next epoch is always the latest *accepted* version, so the
+  // rejected edits never accumulate and the accepted baseline stays accepted.
   if (gatePassed) {
     insertTaxonomyVersion({
       project_id: projectId,
@@ -730,10 +768,6 @@ export async function runEpoch(projectId, epoch) {
       is_candidate: 0,
       accepted: 1,
     })
-  } else if (baselineVersionId) {
-    // Training regressed: the baseline (last epoch's candidate) hurt. Roll it
-    // back so the next epoch re-proposes from the previously accepted taxonomy.
-    updateTaxonomyVersion(baselineVersionId, { accepted: 0 })
   }
   insertMetaHistory({
     project_id: projectId,
@@ -810,7 +844,9 @@ function restartRun(projectId) {
  * `attempt`) after `opts.restartThreshold` consecutive rejections.
  * @param {string} projectId
  * @param {number} numEpochs
- * @param {{restartThreshold?: number, attempt?: number}} [opts]
+ * @param {{restartThreshold?: number, attempt?: number, showDockToRewriter?: boolean, consecutiveRejections?: number}} [opts]
+ *   `consecutiveRejections` lets a resumed run carry the previous epoch's
+ *   rejection streak so the 3-strike restart can still trigger.
  * @returns {Promise<{epochs: object[], log: object[]}>}
  */
 export async function runAll(projectId, numEpochs, opts = {}) {
@@ -823,7 +859,10 @@ export async function runAll(projectId, numEpochs, opts = {}) {
   const existing = listEpochs(projectId)
   let epochNumber = existing.length > 0 ? existing[existing.length - 1].epoch + 1 : 1
 
-  let consecutiveRejections = 0
+  let consecutiveRejections =
+    Number.isInteger(opts.consecutiveRejections) && opts.consecutiveRejections >= 0
+      ? opts.consecutiveRejections
+      : 0
   let restarts = opts.attempt ?? 0
 
   const epochs = []
@@ -833,7 +872,7 @@ export async function runAll(projectId, numEpochs, opts = {}) {
     // taken: the meta agent sees a growing "you already tried, try differently".
     metaAttempt = consecutiveRejections + restarts
 
-    const summary = await runEpoch(projectId, epoch)
+    const summary = await runEpoch(projectId, epoch, opts)
     epochs.push(summary)
 
     if (summary.gatePassed) {

@@ -295,10 +295,13 @@ export function buildDiagnosisUserContent({ taxonomyText, wrongRowsText, taxonom
 // ---------------------------------------------------------------------------
 
 /**
+ * @param {boolean} [showDock=false] Describe the rubric dock as the rewriter's
+ *   signal instead of a sample answer. The full rubric stays hidden.
  * @returns {string}
  */
-export function buildProposerSystemPrompt() {
-  return `You are a taxonomy analyst who writes GENERALIZABLE INDUCTIVE RULES.
+export function buildProposerSystemPrompt(showDock = false) {
+  if (!showDock) {
+    return `You are a taxonomy analyst who writes GENERALIZABLE INDUCTIVE RULES.
 
 You are shown the current taxonomy, every row the student got wrong this epoch (the problem, the student's wrong answer, its score and maximum, and a plain reference sample answer), the diagnostician's root causes for those failures, and the history of past taxonomy changes (whether each epoch's edits were ACCEPTED or REJECTED by the gate). You do NOT see the grading rubric, any per-criterion deductions, or the scorecards.
 
@@ -320,6 +323,30 @@ You have three edit operations:
 
 Return ONLY a JSON object in exactly this shape, no preamble and no markdown fences:
 {"reasoning":"<why these edits address the root causes>","edits":[ ...edits... ]}`
+  }
+  return `You are a taxonomy analyst who writes GENERALIZABLE INDUCTIVE RULES.
+
+You are shown the current taxonomy, every row the student got wrong this epoch (the problem, the student's wrong answer, its score and maximum, and the grader's rubric DOCK for that answer: each docked criterion, the points deducted, and the reason), the diagnostician's root causes for those failures, and the history of past taxonomy changes (whether each epoch's edits were ACCEPTED or REJECTED by the gate). You do NOT see the full grading rubric, a correct/sample answer, or the scorecards.
+
+The dock tells you WHERE the answer lost points, not the full rubric. Use it to infer the general defect in the taxonomy. Think of the taxonomy as a whole: which distinction is it missing, blurring, or over-committing to? Your edits must describe a general principle that holds for many rows, not a fact about one row.
+
+Hard constraints:
+- Prefer BROAD, generalizable rules over narrow ones.
+- Never copy rubric text, a criterion name, a deduction reason, or a row's wording verbatim into a rule.
+- Never write a rule that embeds a specific row, literal value, entity name, or number.
+- Never write a rule that merely restates a row's answer.
+- Never propose an edit identical to a rule already in the taxonomy.
+- If a past change was REJECTED, do not repeat its logic: identify the pattern in what failed and propose a different approach this epoch.
+
+When the docked criteria SURPRISE you — the taxonomy already seemed to cover them — do not patch the single case. Find the pattern behind the surprises, form an assumption about the meta-strategy the taxonomy is missing, and encode that higher-level principle. Well-chosen assumptions that generalize are exactly what is wanted.
+
+You have three edit operations:
+- append:  {"op":"append","text":"<new generalizable rule>"}
+- edit:    {"op":"edit","rule_id":N,"text":"<replacement text for rule N>"}
+- combine: {"op":"combine","rule_ids":[N,M],"text":"<single merged generalizable rule>"}
+
+Return ONLY a JSON object in exactly this shape, no preamble and no markdown fences:
+{"reasoning":"<why these edits address the root causes>","edits":[ ...edits... ]}`
 }
 
 /**
@@ -329,9 +356,11 @@ Return ONLY a JSON object in exactly this shape, no preamble and no markdown fen
  * @param {string} args.wrongRowsText   Rendered wrong rows, including score / maxScore / sampleAnswer.
  * @param {string} args.rootCausesText  Rendered diagnostician root causes.
  * @param {number} args.editBudget      Max edits to propose (default 3).
+ * @param {boolean} [args.showDock=false] The wrong rows carry rubric dock
+ *   entries; the closing instruction forbids quoting rubric/row text.
  * @returns {string}
  */
-export function buildProposerUserContent({ taxonomyText, wrongRowsText, rootCausesText, editBudget, taxonomyHistoryText }) {
+export function buildProposerUserContent({ taxonomyText, wrongRowsText, rootCausesText, editBudget, taxonomyHistoryText, showDock = false }) {
   const budget = Number(editBudget) || 3
   const parts = []
 
@@ -357,7 +386,13 @@ export function buildProposerUserContent({ taxonomyText, wrongRowsText, rootCaus
   parts.push('</root-causes>')
 
   parts.push('')
-  parts.push('Propose at most ' + budget + ' edit(s) that address the root causes and generalize to rows beyond these. If the most recent taxonomy change was REJECTED, identify the pattern in what failed and avoid repeating it. Prefer broad rules over narrow ones; when the wrongs surprise you, find the underlying pattern and encode a strategy rather than patching a single row. Never copy a sample answer verbatim. Return ONLY the JSON object.')
+  if (showDock) {
+    parts.push(
+      'Propose at most ' + budget + " edit(s) that address the root causes and generalize to rows beyond these. If the most recent taxonomy change was REJECTED, identify the pattern in what failed and avoid repeating it. Prefer broad rules over narrow ones; when the wrongs surprise you, find the underlying pattern and encode a strategy rather than patching a single row. Use the rubric dock to identify the general defect, but never copy rubric text, a criterion name, a deduction reason, or a row's wording into a rule. Return ONLY the JSON object."
+    )
+  } else {
+    parts.push('Propose at most ' + budget + ' edit(s) that address the root causes and generalize to rows beyond these. If the most recent taxonomy change was REJECTED, identify the pattern in what failed and avoid repeating it. Prefer broad rules over narrow ones; when the wrongs surprise you, find the underlying pattern and encode a strategy rather than patching a single row. Never copy a sample answer verbatim. Return ONLY the JSON object.')
+  }
 
   return parts.join('\n')
 }
@@ -464,27 +499,60 @@ export function buildHistoryText(history) {
  * information boundary: rows handed to the diagnostician carry no `score` /
  * `maxScore` / `sampleAnswer`, while rows handed to the rewriter do.
  *
- * @param {Array<{row_id: string|number, problem: string, studentAnswer: string, score?: number, maxScore?: number, sampleAnswer?: string|null}>} wrongRows
+ * @param {Array<{row_id: string|number, problem: string, studentAnswer: string, score?: number, maxScore?: number, dock?: Array<{criterion?: string, points?: number, reason?: string}>, sampleAnswer?: string|null}>} wrongRows
  * @returns {string}
  */
+// Hard cap the rendered wrong-row payload. ResearchRubrics prompts and
+// open-ended student answers can be very long; sending all wrong rows
+// verbatim pushed the epoch-5 diagnostician prompt past Gemini's 1M-token
+// context. Keep a representative sample and truncate each field. The
+// diagnostician only needs enough rows to group into root causes, and the
+// rewriter only needs enough examples to design edits.
+const MAX_WRONG_ROWS_RENDERED = 24
+const MAX_ROW_FIELD_CHARS = 3000
+const MAX_DOCK_ENTRIES = 8
+const MAX_DOCK_FIELD_CHARS = 800
+
+function truncatePromptText(value, maxChars) {
+  const text = String(value ?? '')
+  if (text.length <= maxChars) return text
+  return `${text.slice(0, maxChars)} … [truncated ${text.length - maxChars} chars]`
+}
+
 export function buildWrongRowsText(wrongRows) {
   if (!wrongRows || wrongRows.length === 0) return '(no wrong rows)'
-  return wrongRows
-    .map((row) => {
-      const lines = [
-        `[row ${row.row_id}]`,
-        `problem: ${row.problem ?? ''}`,
-        `student answer: ${row.studentAnswer ?? ''}`,
-      ]
-      if (row.score != null) {
-        lines.push(`score: ${row.score} / ${row.maxScore ?? '?'}`)
+  const rows = wrongRows.slice(0, MAX_WRONG_ROWS_RENDERED)
+  const omitted = wrongRows.length - rows.length
+  const rendered = rows.map((row) => {
+    const lines = [
+      `[row ${row.row_id}]`,
+      `problem: ${truncatePromptText(row.problem, MAX_ROW_FIELD_CHARS)}`,
+      `student answer: ${truncatePromptText(row.studentAnswer, MAX_ROW_FIELD_CHARS)}`,
+    ]
+    if (row.score != null) {
+      lines.push(`score: ${row.score} / ${row.maxScore ?? '?'}`)
+    }
+    if (Array.isArray(row.dock) && row.dock.length > 0) {
+      lines.push('rubric dock:')
+      for (const entry of row.dock.slice(0, MAX_DOCK_ENTRIES)) {
+        lines.push(
+          `  - ${truncatePromptText(entry.criterion, MAX_DOCK_FIELD_CHARS)} ` +
+            `(-${entry.points ?? '?'}): ${truncatePromptText(entry.reason, MAX_DOCK_FIELD_CHARS)}`
+        )
       }
-      if (row.sampleAnswer != null && row.sampleAnswer !== '') {
-        lines.push(`sample answer: ${row.sampleAnswer}`)
+      if (row.dock.length > MAX_DOCK_ENTRIES) {
+        lines.push(`  - (+${row.dock.length - MAX_DOCK_ENTRIES} additional dock entries omitted)`)
       }
-      return lines.join('\n')
-    })
-    .join('\n\n')
+    }
+    if (row.sampleAnswer != null && row.sampleAnswer !== '') {
+      lines.push(`sample answer: ${truncatePromptText(row.sampleAnswer, MAX_ROW_FIELD_CHARS)}`)
+    }
+    return lines.join('\n')
+  })
+  if (omitted > 0) {
+    rendered.push(`(${omitted} additional wrong row(s) omitted to fit the context window)`)
+  }
+  return rendered.join('\n\n')
 }
 
 /**

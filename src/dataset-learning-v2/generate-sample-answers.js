@@ -11,10 +11,11 @@
 
 import { readFileSync, appendFileSync, existsSync, rmSync } from 'node:fs'
 import { chatCompletion } from './llm.js'
+import { bundledData, envPath } from './cli-paths.js'
 
 const MAX_ITERS = 4
-const JSON_PATH = '/Users/silibama/Documents/dreambox/researchrubricstestdata/processed_data.jsonl'
-const COMPLETE_PATH = '/Users/silibama/Documents/dreambox/researchrubricstestdata/sample_answers.jsonl'
+const JSON_PATH = envPath('DL_JSON_PATH', bundledData('sample-rows.jsonl'))
+const COMPLETE_PATH = envPath('DL_OUT_PATH', 'sample-answers.generated.jsonl')
 
 function parseArgs() {
   const args = process.argv.slice(2)

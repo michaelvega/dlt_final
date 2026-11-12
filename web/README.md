@@ -1,28 +1,36 @@
-# Retrodict Dashboard (React)
+# Procept Foundry — Dataset Learning (web)
 
-Vite + React frontend for the retrodict-browser run dashboard, master run list,
-and live monitor view. Reuses the existing design and reads the same static data
-files — no backend/algorithm changes.
+Vite + React single-page app for the static Dataset Learning demo. It contains
+no server code: the engine runs in the browser and stores its SQLite database in
+IndexedDB.
 
 ## Run
 
 ```bash
-# 1. Start the data server (existing, serves runs/, runs-index.json, TAXONOMY.md)
-cd .. && node src/index.js --serve
-
-# 2. Start the React dev server (proxies data reads to :8080)
-cd web && npm install && npm run dev
+npm install
+npm run dev        # http://localhost:5173
 ```
 
-Open http://localhost:5173.
+Open the page, paste an OpenRouter API key into the field at the top of the left
+panel, then create a project, upload a CSV, and start the epochs. The key is
+stored in this browser's `localStorage` and sent only to OpenRouter.
 
-- `/` — master run list (click a run to open its dashboard)
-- `/monitor` — live monitor stats (requires `node monitor.js "task"` running)
-- `/run/:dir` — individual run dashboard
-
-## Production build
+## Build
 
 ```bash
-npm run build      # emits dist/
-npm run preview    # serves dist/ + proxies data to :8080
+npm run build      # emits dist/ (relative asset paths; works on GitHub Pages)
+npm run preview    # serve dist/ locally
 ```
+
+Deploy the contents of `dist/` to any static host, or use the GitHub Actions
+workflow in `../.github/workflows/deploy.yml`.
+
+## Architecture
+
+- `src/pages/DatasetLearningV2.jsx` — the UI (the original dataset tab).
+- `src/api.js` — in-browser adapter for the engine; no `fetch('/api/...')`.
+- `src/App.jsx` — single-tool shell (no router, no sidebar).
+- `vite.config.js` — swaps the engine's Node adapters for the browser ones and
+  sets `base: './'`.
+
+The shared engine lives one level up in `../src/dataset-learning-v2/`.
