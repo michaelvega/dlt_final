@@ -42,6 +42,7 @@ import {
 } from './metrics.js'
 import { renderTemplate, buildOutputFormatText, buildTaxonomyHistoryText } from './prompts.js'
 import { runStudent, gradeStudent, diagnose, rewrite, runMeta } from './agents.js'
+import { gradeWithCode } from './code-grader.js'
 
 // Concurrency for the per-row LLM fan-out. Default 15; override with
 // DL_CONCURRENCY for a slower, gentler run on a rate-limited shared pool.
@@ -457,15 +458,23 @@ async function evaluateRow(project, openEnded, outputFormatText, rowId, rules) {
 
   const golden = project.golden_column ? payload[project.golden_column] : undefined
   const goldenAnswer = golden === undefined || golden === null ? '' : String(golden)
-  const grade = await gradeStudent({
-    openEnded,
-    predictedLabel: student.predictedLabel,
-    goldenAnswer,
-    rubric: rubricText,
-    outputFormatText,
-    question: rowText,
-    studentAnswer: student.answer,
-  })
+  // rubric_mode 'code': a registered program scores the answer and each rubric
+  // criterion is one of its check groups (see code-grader.js). Same grade shape.
+  let grade
+  if (project.rubric_mode === 'code') {
+    if (!openEnded) throw new Error('rubric_mode "code" requires an open-ended project (open_ended = 1)')
+    grade = await gradeWithCode({ rubric: rubricText, payload, answer: student.predictedLabel })
+  } else {
+    grade = await gradeStudent({
+      openEnded,
+      predictedLabel: student.predictedLabel,
+      goldenAnswer,
+      rubric: rubricText,
+      outputFormatText,
+      question: rowText,
+      studentAnswer: student.answer,
+    })
+  }
 
   return { rowId, rowText, goldenAnswer, rubricText, student, grade, payload }
 }

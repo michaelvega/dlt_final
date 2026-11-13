@@ -65,6 +65,17 @@ single page with no router and no sidebar.
 - Sample datasets live in `data/`; the build copies them automatically. Do not
   add a second copy under `web/public/`.
 
+## Code rubric mode and `sft_data/`
+
+- `rubric_mode = 'code'` is graded by a registered program, not an LLM
+  (`code-grader.js`, shared and environment agnostic). `perovskite-grader.js`
+  (Node only) registers the checker in `sft_data/checker.py` through
+  `py/checker_worker.py`. Do not import `node:*` into `code-grader.js`.
+- Keep `PEROVSKITE_RUBRIC` weights equal to `REWARD_WEIGHTS` in `checker.py`
+  (`npm test` asserts it). `sft_data/` and `agent/` are the SFT work; do not edit
+  `checker.py` to make a run score higher.
+- `npm test` runs offline; integration tests skip if `.venv` lacks rdkit/pymatgen.
+
 ## Verification
 
 ```bash

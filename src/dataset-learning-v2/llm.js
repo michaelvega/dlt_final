@@ -5,6 +5,9 @@
  * model, and API key come from env with the Qwen3-VL-8B defaults baked in:
  *   - LLM_BASE_URL        (default https://openrouter.ai/api/v1)
  *   - LLM_MODEL           (default qwen/qwen3.8-flash)
+ *   - LLM_TEMPERATURE     (default 0.7; "none" omits it for models that reject it)
+ *   - LLM_TIMEOUT_MS      (default 120000; per-request timeout)
+ *   - LLM_REASONING_EFFORT (optional low|medium|high; sent as reasoning_effort)
  *   - LLM_MAX_TOKENS      (default 100000; lower it for models with a smaller
  *                          max-completion limit, e.g. Gemini Flash-Lite 65535)
  *   - OPENROUTER_API_KEY  (required, from env / .env)
@@ -25,8 +28,18 @@ const DEFAULT_PROVIDER = 'openai'
 
 const DEFAULT_MAX_TOKENS =
   Number(process.env.LLM_MAX_TOKENS) > 0 ? Number(process.env.LLM_MAX_TOKENS) : 100000
-const DEFAULT_TEMPERATURE = 0.7
-const DEFAULT_TIMEOUT_MS = 120_000
+// LLM_TEMPERATURE=none omits the field, for models that reject it (for example
+// claude-sonnet-5-5 on the Anthropic endpoint: "temperature is deprecated").
+const DEFAULT_TEMPERATURE = /^(none|omit)$/i.test(process.env.LLM_TEMPERATURE ?? '')
+  ? null
+  : Number.isFinite(Number(process.env.LLM_TEMPERATURE)) && process.env.LLM_TEMPERATURE
+    ? Number(process.env.LLM_TEMPERATURE)
+    : 0.7
+// LLM_TIMEOUT_MS raises the per-request timeout for slow reasoning models.
+const DEFAULT_TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS) > 0 ? Number(process.env.LLM_TIMEOUT_MS) : 120_000
+// LLM_REASONING_EFFORT (low|medium|high) is forwarded as `reasoning_effort`, which
+// Anthropic's endpoint uses to bound thinking. Unset sends nothing extra.
+const REASONING_EFFORT = process.env.LLM_REASONING_EFFORT || null
 const MAX_RETRIES = 5
 const RETRY_BASE_DELAY_MS = 5000
 
@@ -136,8 +149,9 @@ export async function chatCompletion(messages, config) {
         messages,
         stream: false,
         max_tokens: maxTokens,
-        temperature,
+        ...(temperature == null ? {} : { temperature }),
         reasoning: { enabled: false },
+        ...(REASONING_EFFORT ? { reasoning_effort: REASONING_EFFORT } : {}),
       }
 
       const res = await httpPostJson(url, payload, headers, timeoutMs)

@@ -157,6 +157,35 @@ driver-specific code, both `db.js` and `web/src/engine/db.browser.js`.
 
 ---
 
+## Code rubric mode (perovskite structures)
+
+The loop has a third grading mode, `rubric_mode = 'code'`: a program scores the
+answer instead of an LLM grader, and each rubric criterion is one of the
+program's check groups. Score and total feed the same gate; the per-criterion
+deductions and the failing checks' messages are the **dock** the rewriter learns
+from (`showDockToRewriter`), so the taxonomy learns which groups it keeps
+failing. The shared engine stays environment agnostic: `code-grader.js` is a
+registry, and the Node CLI registers a grader (`perovskite-grader.js`).
+Browser projects cannot use it (no subprocess), so the web UI does not offer it.
+
+The bundled grader wraps `sft_data/checker.py` for n = 1 <100> 2D hybrid
+perovskites. The model writes a VASP 5 POSCAR for a spacer SMILES + B + X, and
+the checker's groups are the rubric (weights = the checker's reward weights):
+`file` (gate), `chemistry` 30, `framework` 25, `inorganic` 15, `molecular` 10,
+`sterics` 10, `packing` 10.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install numpy scipy networkx pymatgen ase rdkit
+npm test                    # unit tests + the real checker on gold/bad structures, no LLM
+npm run perovskite:csv      # data/perovskite-sft.csv (train+validation inputs), perovskite-test.csv
+ANTHROPIC_API_KEY=... npm run perovskite   # DL_ROWS=60 DL_EPOCHS=3 by default
+```
+
+`run-perovskite.js` uses `claude-sonnet-5-5` for every agent through Anthropic's
+OpenAI-compatible endpoint (`LLM_TEMPERATURE=none` because that model rejects
+`temperature`). The 33 prompts in `data/perovskite-test.csv` are held out of the
+run as a final evaluation set.
+
 ## Project layout
 
 ```

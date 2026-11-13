@@ -32,3 +32,7 @@ sample-answers.generated.jsonl
 !.claude/skills/
 .idea/
 .vscode/
+sft_data/__pycache__/
+.venv/
+perovskite-rsi-summary.json
+perovskite-rsi.log
