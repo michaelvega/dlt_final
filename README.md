@@ -1,213 +1,239 @@
-# Procept Foundry
+# Procept Foundry — Dataset Learning (static demo)
 
-A dark-terminal dashboard of three AI tools, built on a shared Node backend + React/Vite frontend:
+The **Dataset Learning** tab from Procept Foundry, extracted into a single-tool
+demo that runs **entirely in the browser** and deploys as static files to GitHub
+Pages. There is no backend, no Node server, and no `/api` route.
 
-| # | Tab | What it does | Backend |
-|---|---|---|---|
-| 01 | **Agent** | Browser agent — launch a task, watch it drive a real browser, inspect runs + a global taxonomy | `src/index.js` + `runner.js` + `browser-env.js` |
-| 02 | **Dataset Learning** | Automated prompt optimization / unsupervised taxonomy learning (the APO loop) | `src/dataset-learning-v2/` |
-| 03 | **Synthetic Data** | Synthetic DM-conversation generation (taxonomy → strategies → generation → decontamination) | `src/synthetic-data/` |
+The engine is the original `dataset-learning-v2` APO loop: a student answers
+CSV rows, a grader scores them, blind diagnostician/rewriter agents learn a
+numbered taxonomy from the wrong rows, and a repair-based gate decides whether
+each candidate taxonomy is accepted. The rubric is visible only to the grader.
 
----
-
-## 1. Prerequisites
-
-- **Node.js ≥ 22** (uses the built-in `node:sqlite` — no native deps)
-- A browser (the Agent drives Chrome/Playwright)
-- API keys (see §2)
-
----
-
-## 2. Environment / keys
-
-The backend reads keys from a `.env` in the repo root (it also loads `../.env` and `../../.env`). Keys are read at boot; restart the server after changing them.
-
-| Variable | Needed by | Required? | Default |
-|---|---|---|---|
-| `MINIMAX_API_KEY` | **Agent** (browser agent, `src/llm.js`) | Only to run Agent tasks | — |
-| `OPENROUTER_API_KEY` | **Dataset Learning** + **Synthetic Data** | Required for these two tools | `sk-or-v1-…` |
-| `LLM_MODEL` | Dataset Learning / Synthetic Data | Optional | `qwen/qwen3.8-flash` |
-| `LLM_BASE_URL` | Dataset Learning / Synthetic Data | Optional | `https://openrouter.ai/api/v1` |
-| `RETRODICT_MODEL` | Agent | Optional | `minimax-m3` |
-
-The backend **does not crash** if a key is missing — it boots, and only errors (with a clear message) when you try to use the feature that needs the missing key.
+> For the algorithm in detail, see
+> [`src/dataset-learning-v2/CONTRACT-V3.md`](src/dataset-learning-v2/CONTRACT-V3.md)
+> and [`docs/dataset-learning-spec.md`](docs/dataset-learning-spec.md). The loop
+> itself is in `src/dataset-learning-v2/engine.js` and the agents in
+> `agents.js` / `prompts.js`.
 
 ---
 
-## 3. Quick start
+## Quick start
+
+Requires **Node.js ≥ 22** (only for the local dev server / CLI; the deployed
+app is static).
 
 ```bash
-cd ~/Documents/dreambox2
-
-# one-time (frontend deps + backend deps)
-cd web && npm install && cd ..
-npm install
-
-# terminal 1 — backend (port 8080)
-node src/index.js --serve
-
-# terminal 2 — frontend (port 5173)
-cd web && npm run dev
+npm install                # root: dotenv, for the optional CLI
+npm --prefix web install   # React + Vite + sql.js
+npm run dev                # Vite on http://localhost:5173
 ```
 
-Open **http://localhost:5173**. You should see a dark sidebar: `Procept` / `FOUNDRY`, then `01 Agent`, `02 Dataset Learning`, `03 Synthetic Data`.
+Open **http://localhost:5173** and paste an **OpenRouter API key** into the field
+at the top of the left panel. Then either bring your own CSV or use a built-in
+preset:
 
-> The Vite dev server proxies `/api`, `/runs`, `/runs-index.json`, and `/TAXONOMY.md` to the backend on `:8080` — you don't configure anything.
+1. Under **Quick start**, click either the **FrontierScience** or
+   **ResearchRubrics** preset button. The preset creates a ready-to-run demo
+   project, fills the whole form, and uploads the matching CSV.
+2. Press **Start 2 epochs** when you are ready. The preset does **NOT** start
+   the run.
+
+There is no second terminal and no `node src/index.js --serve`.
 
 ---
 
-## 4. Architecture
+## How the static build works
+
+Two environment-specific modules are swapped at build time by a small Vite
+plugin (`web/vite.config.js`):
+
+| Node CLI | Browser build | What changes |
+|---|---|---|
+| `src/dataset-learning-v2/db.js` | `web/src/engine/db.browser.js` | `node:sqlite` + a `.db` file → **sql.js** (SQLite WASM) + **IndexedDB** |
+| `src/dataset-learning-v2/llm.js` | `web/src/engine/llm.browser.js` | `process.env` / `.env` → **localStorage** (BYOK) |
+
+Everything else — `engine.js`, `agents.js`, `metrics.js`, `prompts.js`,
+`schema.js` — is shared byte-for-byte with the Node CLI. The old HTTP handlers
+(`http.js`) are replaced by `web/src/api.js`, which calls the engine in-process.
 
 ```
-dreambox2/
-  src/
-    index.js              entry — CLI browser agent + `--serve` API server (static + /api)
-    monitor-server.js     /api/run, /api/status, /api/stream (SSE), /api/answer, DELETE /api/runs/:dir
-    browser-env.js        Playwright browser wrapper (real Chrome profile → bundled Chromium fallback)
-    runner.js             the agent loop (plan → act → ARIA snapshot → expect → escalate)
-    llm.js                browser-agent LLM client (MiniMax) + tool-use loop
-    prompts.js, dashboard.js, plan-parser.js, log-writer.js, vision.js, experiment.js
-    dataset-learning-v2/  the APO loop (agents.js, engine.js, db.js, metrics.js, prompts.js, llm.js, http.js)
-    synthetic-data/       Simula port (pipeline.js, taxonomy.js, formulate.js, generate.js, labelSafes.js, decontam.js, http.js)
-  web/
-    src/App.jsx           3-tab sidebar nav
-    src/theme.css         dark-terminal theme (tokens at top)
-    src/api.js            every backend call (single source of truth)
-    src/pages/Agent.jsx          merged launcher + runs + taxonomy + run dashboard
-    src/pages/RunDashboard.jsx   live per-run view (inline in Agent)
-    src/pages/DatasetLearningV2.jsx
-    src/pages/SyntheticData.jsx
-    src/components/       Panel, Stat, Badge, ChatSidebar
-  TAXONOMY.md             the global taxonomy (rule→episode couplets) that survives all runs
-  rlm/                    recursive-long-file reader used by the agent (rlm_query tool)
+Browser
+  React page (DatasetLearningV2.jsx)
+        │
+        ▼
+  web/src/api.js  ── same response shapes as the old HTTP API
+        │
+        ▼
+  engine.js ──→ agents.js ──→ llm.browser.js ──→ OpenRouter (direct fetch)
+        │
+        ▼
+  db.browser.js ──→ sql.js WASM ──→ IndexedDB (persists across reloads)
 ```
 
-### API surface (what the frontend calls)
+### BYOK (bring your own key)
 
-- **Agent**: `GET /runs-index.json`, `GET /runs/:dir/{metrics.json,logs/log.txt,logs/transcript.jsonl,playbook.md,question.txt}`, `POST /api/run`, `GET /api/status`, `GET /api/stream`, `POST /api/answer`, `DELETE /api/runs/:dir`, `GET /TAXONOMY.md`
-- **Dataset Learning**: `GET/POST /api/dataset-learning-v2/projects`, `POST …/upload`, `POST …/configure`, `POST …/start`, `GET …/{id}`
-- **Synthetic Data**: `GET /api/synthetic/runs`, `POST /api/synthetic/create`, `POST …/propose-factors`, `POST …/approve-factors`, `GET …/progress`, `GET …/preview`, `GET …/download`, `POST …/stop`, `POST …/resume`, `PATCH`/`DELETE …/runs/:name`
+A static site cannot hide a server-side secret, so this demo asks each user for
+their own OpenRouter key. It is stored in `localStorage` under
+`procept-foundry.openrouter-key` and sent only to the configured base URL
+(OpenRouter by default). Use a limited key; anyone with access to the browser
+profile can read it. OpenRouter allows browser CORS requests, so no proxy is
+needed.
+
+The model and base URL can also be overridden in `localStorage` via the helpers
+exported from `web/src/api.js` (`setModel`, `setBaseUrl`), but the UI only
+exposes the key.
+
+### Persistence
+
+Projects, rows, epochs, taxonomy versions, row history, and logs live in the
+SQLite database exported to IndexedDB. They survive page reloads in that
+browser. Data is per-browser — there is no shared state. To reset everything,
+clear site data for the page.
+
+A run that is mid-epoch when the tab closes stops; completed epochs are already
+persisted, so starting again continues from the next epoch number.
 
 ---
 
-## 5. Using each tool
-
-### 5.1 Agent (browser agent)
-
-1. Type a task in the **Task** box (e.g. *"go to my Google Drive and summarize Lab5 (slides)"*).
-2. Optional flags: **headless**, **cap** (max actions), **$cap** (max USD).
-3. Click **Launch** (or press Enter). It waits for the run directory to appear, then jumps to it.
-4. The run dashboard has two tabs:
-   - **Live** — browser screenshot, the action log (`[step] action expect: "…" ✓/✗`), the playbook, and a **side chat** that mirrors the agent's stdout and lets you answer the agent's `ask_user` questions.
-   - **Advanced Diagnostics** — ARIA snapshot, page stream / navigation history, agent thoughts, per-run playbook, `log.txt`.
-5. **Runs** (left rail) lists every run — click to reopen, ✕ to delete.
-6. **Taxonomy** (collapsible, bottom of the rail) shows `TAXONOMY.md`, the global rule→episode couplets that persist across runs.
-
-> The Agent needs `MINIMAX_API_KEY`. Without it the backend still boots, but launching a task throws a clear `MINIMAX_API_KEY is not set` error.
-
-### 5.2 Dataset Learning (the APO loop)
-
-This is the "learn a taxonomy from wrong answers" engine. The grader is the **only** agent that sees the rubric; everything else works from score feedback.
-
-1. **Create a project** — pick a title, write a **system prompt** (templated: `{{column}}` placeholders are substituted per row, e.g. `{{problem}}`, `{{taxonomy}}`), and an **output format** (a self-describing JSON).
-2. Choose **open-ended** (rubric-graded) or **closed** (golden-answer column):
-   - open-ended → **rubric mode** `per_row` (a column holds each row's rubric) or `global` (one rubric JSON); set the **rubric column**.
-   - closed → set the **golden answer column**.
-3. Set **holdout % / edit budget / meta new / meta edits / min citations**.
-4. **Upload a CSV** (drag-drop or paste; multi-line quoted fields are handled).
-5. **Start N epochs**, then watch the right pane:
-   - **Accuracy across epochs** (SVG line chart),
-   - **Taxonomy** — the rules learned so far,
-   - **Row history** — per-row score/citations/diagnosis across epochs,
-   - **Epoch + meta changes** — the meta overseer's reasoning and edits,
-   - **Live log** — streaming per-epoch output.
-
-**CLI experiment runners** (no UI, direct to the engine) live in `src/dataset-learning-v2/`:
+## Build & deploy to GitHub Pages
 
 ```bash
-node src/dataset-learning-v2/smoke-test.js      # tiny end-to-end sanity run
-node src/dataset-learning-v2/run-frontier.js    # the frontier-science benchmark (60 rows)
-node src/dataset-learning-v2/run-research.js    # the research-rubric dataset (101 rows)
-node src/dataset-learning-v2/run-research-sample.js
+npm run build            # emits web/dist
+npm run preview          # optional local check of the production build
 ```
 
-### 5.3 Synthetic Data
+`vite.config.js` sets `base: './'`, so the same `web/dist` works at
+`https://<user>.github.io/<repo>/` or at a domain root.
 
-1. **New run** — name it, pick a **mode**:
-   - **Extend a category** — grow one value of one column (needs a **category column** + **category value**).
-   - **Free form** — infer factors from the whole dataset and expand representatively.
-2. Set **# samples** and optional **seed factors** (comma-separated).
-3. Paste a **seed dataset CSV** (a text column; for extend mode, also the category column).
-4. **Create** → **Propose factors** (AI proposes the taxonomy) → review/check the factors → **Approve & run**.
-5. Watch it move through phases: `building_taxonomy → formulating_strategies → generating → decontamination → done`.
-6. **Preview generated data** / **Download CSV**. Stop, resume, rename, and delete are all on the run panel.
+The build also copies `data/` into `web/dist/data/`, so GitHub Pages serves the
+bundled sample CSVs statically and the **FrontierScience** / **ResearchRubrics**
+preset buttons work on the deployed site. User-uploaded CSVs persist only in
+that browser's IndexedDB: they are never written back to Pages or shared with
+other visitors.
+
+A GitHub Actions workflow is included at
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Push the repo to
+GitHub, then set **Settings → Pages → Source: GitHub Actions**. Every push to
+`main` builds and deploys `web/dist`.
+
+You can also deploy manually by publishing the contents of `web/dist` to any
+static host (Pages, Netlify, S3, nginx).
 
 ---
 
-## 6. Onboarding (fresh machine / fresh clone)
+## Node CLI (for developers)
+
+The original CLI experiment scripts are preserved and still use
+`node:sqlite` (Node ≥ 22). They work from a fresh clone with **no path
+editing**: each runner defaults to a small dataset bundled in `data/`.
 
 ```bash
-# 1. check Node
-node -v          # needs ≥ 22
+cp .env.example .env
+# edit .env: OPENROUTER_API_KEY=sk-or-v1-...   (the only required value)
 
-# 2. get the code + deps
-cd ~/Documents/dreambox2
-npm install
-cd web && npm install && cd ..
+npm run smoke               # zero data setup: built-in 4-row CSV, 2 epochs
+npm run frontier            # 5 epochs over data/frontier-sample.csv
+npm run research            # 2 epochs over data/research-sample.csv
+npm run research:sample     # 5 epochs over data/research-with-samples.csv
+```
 
-# 3. keys — create a .env with the vars from §2, e.g.:
-echo 'MINIMAX_API_KEY=sk-...' >> .env
-echo 'OPENROUTER_API_KEY=sk-or-v1-...' >> .env
-#   (or copy an existing one:  cp ~/Documents/dreambox/.env ./.env)
+To run against your own data, set `DL_CSV_PATH` (or the other overrides below).
+Relative paths resolve from the directory you run the command in.
 
-# 4. boot
-node src/index.js --serve          # terminal 1
-cd web && npm run dev              # terminal 2
+| Variable | Used by | Default |
+|---|---|---|
+| `DL_DB_PATH` | all | `./dataset-learning-v2.db` in the current directory |
+| `DL_CSV_PATH` | frontier / research / research-sample | the matching `data/*-sample.csv` |
+| `DL_JSON_PATH` | generate-sample-answers | `data/sample-rows.jsonl` |
+| `DL_OUT_PATH` | generate-sample-answers | `./sample-answers.generated.jsonl` |
 
-# 5. verify the backend is up
-curl -s localhost:8080/api/status            # → {"running":false,...}
-curl -s localhost:8080/api/dataset-learning-v2/projects
-curl -s localhost:8080/api/synthetic/runs
+`npm run smoke` makes real LLM calls and therefore needs
+`OPENROUTER_API_KEY`; it deletes and recreates its SQLite file on each run.
+
+The CLI and the browser build share the algorithm files. If you change
+`engine.js`, `agents.js`, `metrics.js`, or `prompts.js`, both get the change.
+If you change the schema, update `schema.js` (shared) and, if you touch the
+driver-specific code, both `db.js` and `web/src/engine/db.browser.js`.
+
+---
+
+## Code rubric mode (perovskite structures)
+
+The loop has a third grading mode, `rubric_mode = 'code'`: a program scores the
+answer instead of an LLM grader, and each rubric criterion is one of the
+program's check groups. Score and total feed the same gate; the per-criterion
+deductions and the failing checks' messages are the **dock** the rewriter learns
+from (`showDockToRewriter`), so the taxonomy learns which groups it keeps
+failing. The shared engine stays environment agnostic: `code-grader.js` is a
+registry, and the Node CLI registers a grader (`perovskite-grader.js`).
+Browser projects cannot use it (no subprocess), so the web UI does not offer it.
+
+The bundled grader wraps `sft_data/checker.py` for n = 1 <100> 2D hybrid
+perovskites. The model writes a VASP 5 POSCAR for a spacer SMILES + B + X, and
+the checker's groups are the rubric (weights = the checker's reward weights):
+`file` (gate), `chemistry` 30, `framework` 25, `inorganic` 15, `molecular` 10,
+`sterics` 10, `packing` 10.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install numpy scipy networkx pymatgen ase rdkit
+npm test                    # unit tests + the real checker on gold/bad structures, no LLM
+npm run perovskite:csv      # data/perovskite-sft.csv (train+validation inputs), perovskite-test.csv
+ANTHROPIC_API_KEY=... npm run perovskite   # DL_ROWS=60 DL_EPOCHS=3 by default
+```
+
+`run-perovskite.js` uses `claude-sonnet-5-5` for every agent through Anthropic's
+OpenAI-compatible endpoint (`LLM_TEMPERATURE=none` because that model rejects
+`temperature`). The 33 prompts in `data/perovskite-test.csv` are held out of the
+run as a final evaluation set.
+
+## Project layout
+
+```
+procept-foundry-demo/
+├─ src/dataset-learning-v2/
+│  ├─ engine.js              the epoch loop / gate / restart logic (shared)
+│  ├─ agents.js              student, grader, diagnostician, rewriter, meta (shared)
+│  ├─ metrics.js             accuracy, repairs/regressions, gate (shared)
+│  ├─ prompts.js             every prompt template (shared)
+│  ├─ schema.js              SQLite DDL (shared)
+│  ├─ db.js                  Node data layer (node:sqlite)
+│  ├─ llm.js                 Node OpenRouter client (dotenv)
+│  ├─ http.js                legacy Node API handlers (not used by the web build)
+│  ├─ smoke-test.js          CLI sanity run
+│  ├─ run-frontier.js        CLI benchmark runner
+│  ├─ run-research*.js       CLI research runners
+│  ├─ generate-sample-answers.js
+│  └─ cli-paths.js           portable CLI path/env resolution + bundled data
+├─ data/                     small sample datasets for the CLI runners
+├─ web/
+│  ├─ src/engine/
+│  │  ├─ db.browser.js       browser data layer (sql.js + IndexedDB)
+│  │  └─ llm.browser.js      browser OpenRouter client (localStorage BYOK)
+│  ├─ src/pages/DatasetLearningV2.jsx   the UI (unchanged flow)
+│  ├─ src/api.js             browser client adapter (replaces http.js)
+│  ├─ src/App.jsx            single-tool shell, no router/sidebar
+│  └─ vite.config.js         React + browser-adapter plugin + base './'
+├─ docs/dataset-learning-spec.md
+└─ .github/workflows/deploy.yml
 ```
 
 ---
 
-## 7. Walking a user through (guided tour)
+## Notes / limitations
 
-Run this order — it introduces each tool from zero-risk to live-browser:
+- **Per-browser data.** No accounts, no server, no synchronization.
+- **Tab close stops an in-flight epoch.** Completed epochs persist.
+- **The key is in the browser.** BYOK is the price of a purely static build.
+- **The old Node server is gone.** `http.js` is kept for reference; the web
+  app does not import it.
+- **Cost.** Each user's LLM calls are billed to their own OpenRouter key.
 
-1. **Boot** (§3), open `localhost:5173`. Point at the sidebar: *"Procept Foundry — three tools."*
-2. **Synthetic Data** first (no MiniMax key needed): New run → name it `demo` → mode **Free form** → seed factor `register` → Create → **Propose factors** (watch it propose a taxonomy) → **Approve & run** → watch the phase ticker → **Preview** → **Download CSV**.
-3. **Dataset Learning** next: Create project → system prompt `Answer the question. Question: {{problem}}` → open-ended → `per_row` rubric → rubric column `answer` → paste a small CSV (`problem,answer`) → **Start 2 epochs** → watch the accuracy chart + taxonomy + live log.
-4. **Agent** last (needs `MINIMAX_API_KEY`): type *"search Google for the Procept Foundry homepage and summarize it"* → **Launch** → watch the Live tab (screenshot + action log) → answer the agent's question in the side chat if it asks.
+## Claude Code notes
 
----
-
-## 8. Debugging / gotchas
-
-- **`EADDRINUSE` (port 8080 already in use)** — a stale server is running:
-  ```bash
-  lsof -ti:8080 | xargs kill -9
-  ```
-- **`MINIMAX_API_KEY is not set`** — the Agent needs the key; add it to `.env` and restart (Dataset Learning + Synthetic Data don't need it).
-- **`Missing credentials` / `OpenAIError`** — legacy crash at import; fixed (the client is lazy-initialized). If you ever see it, you're on an old copy — update `src/llm.js`.
-- **429 / "temporarily rate-limited upstream"** — the OpenRouter shared pool is saturated; the engine retries with backoff. Wait, or switch `LLM_MODEL`.
-- **403 "Key limit exceeded (daily limit)"** — per-key daily cap on OpenRouter; raise the key's spending limit or wait.
-- **`ExperimentalWarning: SQLite`** — harmless (`node:sqlite` is flagged as experimental in Node 22).
-- **CSV with embedded newlines** (LaTeX/`[asy]` blocks, transcripts) — the upload parser handles multi-line quoted fields; if preview shows garbage row counts, re-upload through the current parser.
-- **Frontend proxy errors (`ECONNRESET` / `EPIPE` on `/api`)** — the backend is running stale code or is down; restart `node src/index.js --serve`.
-
----
-
-## 9. Claude Code skill (for operating this repo)
-
-A Claude Code session dropped into `dreambox2` should know:
-
-1. **Don't run the browser unless asked** — `--serve` is the safe default. The CLI form (`node src/index.js "task"`) launches Playwright + a real Chrome profile.
-2. **Keys are lazy** — `src/llm.js` (Agent) and `src/dataset-learning-v2/llm.js` (OpenRouter) both lazy-init; the server boots keyless. Only the feature that needs a key errors.
-3. **Backend routing** — every `/api/*` handler is a pure function `(req, res, urlPath) => boolean` chained in `src/index.js` (`handleApi` → `handleDatasetLearningV2Api` → `handleSyntheticApi`). Add a feature = write a handler + add it to that chain + add its Vite proxy path.
-4. **The frontend is class-driven** — `theme.css` styles semantic classes (`.panel`, `.btn`, `.badge`, `.dl-*`, `.terminal`, …). Design changes are CSS-only; don't rename classes without updating both `theme.css` and the JSX.
-5. **The v2 engine is the "real" APO** — `src/dataset-learning/`, `diagnose-rewrite/`, and `rrsi/` were removed. The surviving loop is `dataset-learning-v2/` (grader-only rubric access, blind diagnostician, dataset-wide rewrite, meta overseer, train-metric gate).
-6. **LLM transport is one choke point per module** — `dataset-learning-v2/llm.js` (OpenRouter) and `synthetic-data/llm.js` (delegates to v2's client). Swap models/endpoints there, not in call sites.
-7. **Verification loop** — after any change: `cd web && npm run build` (catches JSX/import errors) + `node --check` each touched `src/*.js` + boot `node src/index.js --serve` and curl `/api/status`.
-8. **`node:sqlite`** — DBs (`dataset-learning-v2.db`) are created on first use; delete them to reset state (they're gitignored).
+- `npm run dev` (root) → Vite dev server only. No backend terminal.
+- `npm run build` → `web/dist`; verify with `npm run preview`.
+- The browser/Node split is the Vite plugin in `web/vite.config.js`; do not add
+  `node:*` imports to the shared engine modules.
+- The UI's API key field is in `web/src/pages/DatasetLearningV2.jsx`; the
+  storage helpers are in `web/src/engine/llm.browser.js`.
+- CLI smoke check: `node --check` every touched `.js`, then `npm run build`.

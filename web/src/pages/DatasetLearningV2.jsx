@@ -1,433 +1,524 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   fetchDatasetLearningV2Projects,
   createDatasetLearningV2Project,
   fetchDatasetLearningV2Project,
+  trashDatasetLearningV2Project,
   uploadDatasetV2Csv,
   configureDatasetV2Project,
   startDatasetLearningV2,
+  isRunning as apiIsRunning,
+  pauseRun,
+  resumeRun,
+  stopRun,
+  getRunControl,
+  initDb,
+  flushDb,
+  getApiKey,
+  setApiKey,
+  hasApiKey,
+  getModel,
+  setModel,
 } from '../api.js';
+import { getJSON, setJSON, KEYS } from '../lib/storage.js';
+import { friendlyError, trailingRejections } from '../lib/runState.js';
+import { parseCsvPreview } from '../lib/csvPreview.js';
+import { projectToForm, rowsToCsv } from '../lib/projectForm.js';
+import { EMPTY_FORM, SAMPLE_DATASETS, buildProjectBody, validateForm, num } from '../views/setup/formModel.js';
+import AppHeader from '../views/AppHeader.jsx';
+import Hero from '../views/Hero.jsx';
+import TutorialModal from '../views/TutorialModal.jsx';
+import KeyGate from '../views/KeyGate.jsx';
+import SetupWizard from '../views/SetupWizard.jsx';
+import RunDashboard from '../views/RunDashboard.jsx';
+import Deliverable from '../views/Deliverable.jsx';
+import Explorer from '../views/Explorer.jsx';
+import ProjectPicker from '../views/run/ProjectPicker.jsx';
+import RunBanner from '../views/run/RunBanner.jsx';
+import { deriveRunPhase } from '../lib/runState.js';
+import { Callout } from '../ui/index.js';
 
-/** Metric name for the y-axis: accuracy (closed) or continuous accuracy (open). */
-function metricOf(project) {
-  return project?.open_ended ? 'continuousAccuracy' : 'accuracy';
-}
+const POLL_MS = 3000;
 
-function num(v, fallback) {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : fallback;
-}
-
-/** Simple SVG line chart of one metric per epoch. */
-function LineChart({ points, height = 200 }) {
-  const W = 640;
-  const H = height;
-  const PAD = 30;
-  const values = (points || []).map((p) => p.value);
-  if (values.length === 0) {
-    return <div className="dl-chart"><div className="dl-hint">No epochs yet — start a run to plot the metric.</div></div>;
-  }
-  const max = Math.max(1, ...values);
-  const min = Math.min(0, ...values);
-  const range = max - min || 1;
-  const stepX = values.length > 1 ? (W - PAD * 2) / (values.length - 1) : 0;
-  const x = (i) => PAD + i * stepX;
-  const y = (v) => H - PAD - ((v - min) / range) * (H - PAD * 2);
-  const path = values.map((v, i) => `${i === 0 ? 'M' : 'L'} ${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
-  return (
-    <div className="dl-chart">
-      <svg width="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ maxHeight: height }}>
-        <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--line, #333)" strokeWidth="1" />
-        <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke="var(--line, #333)" strokeWidth="1" />
-        <path d={path} fill="none" stroke="var(--accent, #6cf)" strokeWidth="2" />
-        {values.map((v, i) => (
-          <circle key={i} cx={x(i)} cy={y(v)} r="3" fill="var(--accent, #6cf)" />
-        ))}
-      </svg>
-      <div className="dl-legend">
-        <span className="dl-legend-item">min {min.toFixed(2)}</span>
-        <span className="dl-legend-item">max {max.toFixed(2)}</span>
-      </div>
-    </div>
-  );
-}
-
-function EditBadge({ edit }) {
-  if (!edit || typeof edit !== 'object') return null;
-  if (edit.op === 'append') return <span className="badge badge-ok">append</span>;
-  if (edit.op === 'edit') return <span className="badge">edit #{edit.rule_id}</span>;
-  if (edit.op === 'combine') return <span className="badge">combine [{String(edit.rule_ids).slice(0, 20)}]</span>;
-  return null;
-}
-
-const EMPTY_FORM = {
-  title: '',
-  system_prompt: 'Answer the question accurately.\nQuestion: {{problem}}',
-  output_format: '{"answer": "a short free-form answer"}',
-  golden_column: '',
-  rubric_mode: 'per_row',
-  rubric_column: 'answer',
-  open_ended: true,
-  rubric_json: '',
-  holdout_pct: '0.2',
-  edit_budget: '3',
-  max_new_meta: '2',
-  max_edits_meta: '3',
-  min_citations: '5',
-};
-
+/**
+ * Orchestrator: owns project/run state and wires the setup wizard, key gate,
+ * run dashboard, snippet deliverable and explorer. No engine logic lives here.
+ */
 export default function DatasetLearningV2() {
   const [projects, setProjects] = useState([]);
   const [projectId, setProjectId] = useState('');
   const [status, setStatus] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [csvText, setCsvText] = useState('');
-  const [numEpochs, setNumEpochs] = useState('2');
+  const [numEpochs, setNumEpochs] = useState(2);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
-  const [drag, setDrag] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [anyRunning, setAnyRunning] = useState(false);
+  const [runControl, setRunControl] = useState({ state: 'running', inFlight: 0 });
+  const [runTargets, setRunTargets] = useState({}); // projectId -> target epoch
+  const [view, setView] = useState('setup'); // 'setup' | 'run'
+  const [step, setStep] = useState('start'); // wizard step
+  const [savedSig, setSavedSig] = useState('');
+  const [keyReady, setKeyReady] = useState(() => { try { return hasApiKey(); } catch { return false; } });
+  const [keyOpen, setKeyOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(() => !getJSON(KEYS.tutorialSeen, false));
 
-  // carousel state
-  const [rowIdx, setRowIdx] = useState(0);
-  const [epochIdx, setEpochIdx] = useState(0);
-  const [fromEpoch, setFromEpoch] = useState(1);
-  const [toEpoch, setToEpoch] = useState(9999);
+  const busyRef = useRef(false);
+  const lastUploaded = useRef('');
+  const lastEpochCount = useRef(-1);
+  const wasRunning = useRef(false);
+  const projectIdRef = useRef('');
+  const projectsRef = useRef([]);
+  projectIdRef.current = projectId;
+  projectsRef.current = projects;
 
-  const pollRef = useRef(null);
+  const sigOf = (f, c) => JSON.stringify([f, c]);
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
-  const setChecked = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.checked }));
-
-  async function refreshProjects() {
+  const refreshProjects = useCallback(async () => {
     const res = await fetchDatasetLearningV2Projects();
     if (res.ok) setProjects(res.projects || []);
-  }
-
-  async function loadProject(id) {
-    if (!id) return;
-    const res = await fetchDatasetLearningV2Project(id);
-    if (res.ok) {
-      setStatus(res);
-      const epochs = res.epochs || [];
-      if (epochs.length > 0) setToEpoch(epochs[epochs.length - 1].epoch);
-    } else {
-      setError(res.error || 'failed to load project');
-    }
-  }
-
-  useEffect(() => {
-    refreshProjects();
-    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+    else setError(res.error || 'failed to list projects');
+    return res.ok ? res.projects || [] : [];
   }, []);
 
-  // Poll the selected project for progress.
-  useEffect(() => {
-    if (pollRef.current) clearInterval(pollRef.current);
-    if (!projectId) return;
-    loadProject(projectId);
-    pollRef.current = setInterval(() => loadProject(projectId), 3000);
-    return () => { if (pollRef.current) clearInterval(pollRef.current); };
-  }, [projectId]);
+  const loadProject = useCallback(async (id) => {
+    if (!id) return null;
+    const res = await fetchDatasetLearningV2Project(id);
+    if (projectIdRef.current !== id) return null; // switched away while loading
+    if (!res.ok) { setError(res.error || 'failed to load project'); return null; }
+    setStatus(res);
+    const nowRunning = apiIsRunning(id);
+    setRunning(nowRunning);
+    const count = (res.epochs || []).length;
+    if (lastEpochCount.current !== -1 && count !== lastEpochCount.current) void flushDb();
+    if (wasRunning.current && !nowRunning) void flushDb();
+    wasRunning.current = nowRunning;
+    lastEpochCount.current = count;
+    return res;
+  }, []);
 
-  async function createProject() {
-    setBusy('Creating project…');
-    setError('');
-    const body = {
-      title: form.title || 'untitled',
-      system_prompt: form.system_prompt,
-      output_format: form.output_format,
-      golden_column: form.golden_column || null,
-      rubric_mode: form.rubric_mode,
-      rubric_column: form.rubric_column || null,
-      open_ended: form.open_ended ? 1 : 0,
-      rubric_json: form.rubric_json || null,
-      holdout_pct: num(form.holdout_pct, 0.2),
-      edit_budget: num(form.edit_budget, 3),
-      max_new_meta: num(form.max_new_meta, 2),
-      max_edits_meta: num(form.max_edits_meta, 3),
-      min_citations: num(form.min_citations, 5),
+  // Boot DB, flush on hide/close, restore last project.
+  useEffect(() => {
+    let alive = true;
+    // Ask the browser not to evict saved projects under storage pressure.
+    try { void navigator.storage?.persist?.(); } catch { /* ignore */ }
+    initDb()
+      .then(async () => {
+        const list = await refreshProjects();
+        if (!alive) return;
+        const last = getJSON(KEYS.lastProject, '');
+        if (last && list.some((p) => p.id === last)) selectProject(last, true);
+        setReady(true);
+      })
+      .catch((err) => { setError(String(err?.message || err)); setReady(true); });
+    const flush = () => { void flushDb(); };
+    const onVisibility = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      alive = false;
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
-    const res = await createDatasetLearningV2Project(body);
-    if (res.ok) {
-      setProjectId(res.project.id);
-      setCsvText('');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Poll the selected project every 3s.
+  useEffect(() => {
+    if (!projectId) return undefined;
+    lastEpochCount.current = -1;
+    wasRunning.current = false;
+    void loadProject(projectId);
+    const t = setInterval(() => { void loadProject(projectId); }, POLL_MS);
+    return () => clearInterval(t);
+  }, [projectId, loadProject]);
+
+  // Track runs across ALL projects: a run keeps going after you switch away.
+  useEffect(() => {
+    const tick = () => { setRunControl(getRunControl()); setAnyRunning(projectsRef.current.some((p) => apiIsRunning(p.id)) || (!!projectIdRef.current && apiIsRunning(projectIdRef.current))); };
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Leave-page guard while any run is in flight.
+  useEffect(() => {
+    if (!anyRunning && !running) return undefined;
+    const onBefore = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', onBefore);
+    return () => window.removeEventListener('beforeunload', onBefore);
+  }, [anyRunning, running]);
+
+  // Load a stored project into the form/CSV so Setup can show and edit it.
+  function hydrateFromStatus(res) {
+    const f = projectToForm(res.project);
+    const c = rowsToCsv(res.rows, res.project?.columns_json);
+    setForm(f);
+    setCsvText(c);
+    setSavedSig(sigOf(f, c));
+    lastUploaded.current = c;
+  }
+
+  async function selectProject(id, restoring = false) {
+    if (!id) return;
+    setError('');
+    projectIdRef.current = id;
+    setStatus(null);
+    setProjectId(id);
+    setJSON(KEYS.lastProject, id);
+    const res = await fetchDatasetLearningV2Project(id);
+    if (projectIdRef.current !== id) return;
+    if (!res.ok) { setError(res.error || 'failed to load project'); return; }
+    hydrateFromStatus(res);
+    const hasData = (res.rows || []).length > 0;
+    setView(hasData ? 'run' : 'setup');
+    setStep(hasData ? 'review' : 'data');
+    void restoring;
+  }
+
+  async function renameProject(id, title) {
+    const res = await configureDatasetV2Project(id, { title });
+    if (!res.ok) { setError(res.error || 'rename failed'); return; }
+    setError('');
+    await refreshProjects();
+    if (id === projectIdRef.current) {
+      const loaded = await loadProject(id);
+      // Keep any unsaved edits in the setup form; otherwise show the new title there too.
+      if (loaded && !dirty) hydrateFromStatus(loaded);
+    }
+  }
+
+  async function trashProject(id) {
+    const title = projectsRef.current.find((p) => p.id === id)?.title || 'this project';
+    if (apiIsRunning(id)) { setError('Stop the run before deleting this project.'); return; }
+    if (!window.confirm(`Delete "${title}" and all of its runs and rules? This cannot be undone.`)) return;
+    const res = await trashDatasetLearningV2Project(id);
+    if (!res.ok) { setError(res.error || 'delete failed'); return; }
+    setError('');
+    const list = await refreshProjects();
+    if (id !== projectIdRef.current) return;
+    if (list.length > 0) await selectProject(list[list.length - 1].id);
+    else { setJSON(KEYS.lastProject, ''); newProject(); }
+  }
+
+  function newProject() {
+    projectIdRef.current = '';
+    setProjectId('');
+    setStatus(null);
+    setForm(EMPTY_FORM);
+    setCsvText('');
+    setSavedSig('');
+    lastUploaded.current = '';
+    setError('');
+    setRunning(false); // no project is selected; other projects' runs are tracked by anyRunning
+    setView('setup');
+    setStep('start');
+  }
+
+  /** "FrontierScience demo", then "FrontierScience demo 2", ... */
+  function uniqueDemoTitle(base) {
+    const taken = new Set(projectsRef.current.map((p) => p.title));
+    if (!taken.has(base)) return base;
+    for (let i = 2; ; i++) {
+      const candidate = `${base} ${i}`;
+      if (!taken.has(candidate)) return candidate;
+    }
+  }
+
+  /** One-click preset (original createDemoFromPreset flow). Does NOT start the run. Returns false on failure. */
+  async function onPreset(key) {
+    const sample = SAMPLE_DATASETS[key];
+    if (!sample || busyRef.current) return false;
+    busyRef.current = true;
+    setBusy(`Creating ${sample.label}…`);
+    setError('');
+    try {
+      const response = await fetch(new URL(`data/${sample.file}`, document.baseURI));
+      if (!response.ok) throw new Error(`Could not load ${sample.file} (HTTP ${response.status})`);
+      const text = await response.text();
+      if (!text.trim()) throw new Error(`${sample.file} is empty`);
+
+      const fields = { ...EMPTY_FORM, ...sample.fields, title: uniqueDemoTitle(sample.title) };
+      const created = await createDatasetLearningV2Project(buildProjectBody(fields));
+      if (!created.ok) throw new Error(created.error || 'create failed');
+      const uploaded = await uploadDatasetV2Csv(created.project.id, text);
+      if (!uploaded.ok) throw new Error(uploaded.error || 'upload failed');
+
+      setForm(fields);
+      setCsvText(text);
+      setSavedSig(sigOf(fields, text));
+      lastUploaded.current = text;
+      setStatus(null);
+      projectIdRef.current = created.project.id;
+      setProjectId(created.project.id);
+      setJSON(KEYS.lastProject, created.project.id);
       await refreshProjects();
-      setBusy('');
-    } else {
-      setError(res.error || 'create failed');
+      await loadProject(created.project.id);
+      setView('setup');
+      setStep('review');
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      return false;
+    } finally {
+      busyRef.current = false;
       setBusy('');
     }
   }
 
-  async function upload() {
-    if (!projectId) return;
-    setBusy('Uploading CSV…');
-    const res = await uploadDatasetV2Csv(projectId, csvText);
-    setBusy('');
-    if (!res.ok) setError(res.error || 'upload failed');
-    else await loadProject(projectId);
+  /** Create or update the project, then upload the CSV when it changed. */
+  async function onCreateOrUpdate() {
+    if (busyRef.current) return;
+    const v = validateForm(form, parseCsvPreview(csvText));
+    if (v.errors.length) { setError(v.errors[0].message); return; }
+    busyRef.current = true;
+    setError('');
+    try {
+      let id = projectId;
+      const hadRows = (status?.rows || []).length > 0;
+      const csvChanged = !hadRows || csvText !== lastUploaded.current;
+      if (!id) {
+        setBusy('Creating project…');
+        const res = await createDatasetLearningV2Project(buildProjectBody(form));
+        if (!res.ok) throw new Error(res.error || 'create failed');
+        id = res.project.id;
+        projectIdRef.current = id;
+        setProjectId(id);
+        setJSON(KEYS.lastProject, id);
+      } else {
+        setBusy('Saving project…');
+        const body = buildProjectBody(form);
+        const res = await configureDatasetV2Project(id, body);
+        if (!res.ok) throw new Error(res.error || 'update failed');
+      }
+      if (csvChanged) {
+        setBusy('Uploading CSV…');
+        const up = await uploadDatasetV2Csv(id, csvText);
+        if (!up.ok) throw new Error(up.error || 'upload failed');
+        lastUploaded.current = csvText;
+      }
+      await refreshProjects();
+      await loadProject(id);
+      setSavedSig(sigOf(form, csvText));
+      setStep('review');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      busyRef.current = false;
+      setBusy('');
+    }
   }
 
+  /** Start (or continue) the epoch loop. Resume carries the trailing-rejection count into the engine. */
   async function startRun() {
-    if (!projectId) return;
+    if (!projectId || busyRef.current || running || anyRunning) return;
+    if (!hasApiKey()) { setKeyOpen(true); return; }
+    busyRef.current = true;
     setBusy('Starting run…');
-    const res = await startDatasetLearningV2(projectId, num(numEpochs, 1));
-    setBusy('');
-    if (!res.ok) setError(res.error || 'start failed');
-    else await loadProject(projectId);
+    setError('');
+    try {
+      const epochsDone = status?.epochs || [];
+      const n = Math.max(1, num(numEpochs, 1));
+      const res = await startDatasetLearningV2(projectId, n, { consecutiveRejections: trailingRejections(epochsDone) });
+      if (!res.ok) { setError(res.error || 'start failed'); return; }
+      const last = epochsDone.length ? epochsDone[epochsDone.length - 1].epoch : 0;
+      setRunTargets((m) => ({ ...m, [projectId]: last + n }));
+      setRunning(true);
+      setAnyRunning(true);
+      wasRunning.current = true;
+      setView('run');
+      await loadProject(projectId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      busyRef.current = false;
+      setBusy('');
+    }
   }
 
-  function onDrop(e) {
-    e.preventDefault();
-    setDrag(false);
-    const file = e.dataTransfer.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setCsvText(String(reader.result ?? ''));
-    reader.readAsText(file);
+  function pauseCurrentRun() {
+    pauseRun();
+    setRunControl(getRunControl());
   }
 
-  const project = status?.project;
-  const metricName = metricOf(project);
-  const chartPoints = useMemo(() => {
-    return (status?.epochs || []).map((e) => ({ label: e.epoch, value: e.metrics?.[metricName] ?? 0 }));
-  }, [status, metricName]);
+  function unpauseCurrentRun() {
+    resumeRun();
+    setRunControl(getRunControl());
+  }
 
-  const rows = status?.rows || [];
-  const row = rows[rowIdx];
-  const rowHistory = row ? (status?.rowHistory?.[row.id] || []) : [];
-  const filteredHistory = rowHistory.filter((h) => h.epoch >= fromEpoch && h.epoch <= toEpoch);
+  function stopCurrentRun() {
+    if (!window.confirm('Stop the run? The unfinished epoch is discarded. Finished epochs and accepted rules are kept.')) return;
+    stopRun();
+    setRunControl(getRunControl());
+  }
 
-  const epochs = status?.epochs || [];
-  const epoch = epochs[epochIdx];
+  function saveKey(k) {
+    setApiKey(k);
+    setKeyReady(hasApiKey());
+  }
 
-  const logRef = useRef(null);
-  useEffect(() => {
-    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [status?.log]);
+  function closeGuide({ dismissForever } = {}) {
+    if (dismissForever) setJSON(KEYS.tutorialSeen, true);
+    setGuideOpen(false);
+  }
+
+  // --- derived ---
+  const hasRows = (status?.rows || []).length > 0;
+  const taxonomyCount = (status?.taxonomy || []).length;
+  const openEnded = !!status?.project?.open_ended;
+  const problems = useMemo(() => validateForm(form, parseCsvPreview(csvText)), [form, csvText]);
+  const dirty = !!projectId && savedSig !== '' && savedSig !== sigOf(form, csvText);
+  let startDisabledReason = '';
+  if (!projectId) startDisabledReason = 'Save the project first.';
+  else if (dirty) startDisabledReason = 'You changed the setup. Update the project first.';
+  else if (!hasRows) startDisabledReason = 'No rows loaded yet.';
+  else if (running) startDisabledReason = 'A run is already in progress.';
+  else if (anyRunning) startDisabledReason = 'Another project is still running in this tab. Wait for it to finish.';
+  else if (busy) startDisabledReason = busy;
+  const canStart = !startDisabledReason && problems.errors.length === 0;
+
+  const epochCount = (status?.epochs || []).length;
+  const current = view === 'run' ? 3 : step === 'prompt' || step === 'review' ? 2 : 1;
+  const done = [];
+  if (hasRows) done.push(1, 2);
+  if (epochCount > 0) done.push(3);
+  if (taxonomyCount > 0 && epochCount > 0) done.push(4);
+  const reachable = [1, 2];
+  if (hasRows) reachable.push(3);
+  if (taxonomyCount > 0) reachable.push(4);
+
+  function onStep(n) {
+    if (n === 1) { setView('setup'); setStep(projectId ? 'data' : 'start'); }
+    else if (n === 2) { setView('setup'); setStep(projectId ? 'review' : 'data'); }
+    else {
+      setView('run');
+      if (n === 4) setTimeout(() => document.getElementById('pf-snippet')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    }
+  }
+
+  const epochCounts = useMemo(() => (projectId && status ? { [projectId]: epochCount } : {}), [projectId, status, epochCount]);
+  const showHero = ready && view === 'setup' && step === 'start' && projects.length === 0 && !projectId;
+  const err = error ? friendlyError(error) : null;
+
+  // A run keeps going while you browse other steps, so surface it everywhere but the Run view.
+  const runningId = (projectId && apiIsRunning(projectId)) ? projectId : (projects.find((p) => apiIsRunning(p.id))?.id || null);
+  let runBanner = null;
+  if (runningId && view !== 'run') {
+    const here = runningId === projectId;
+    const done = status?.epochs || [];
+    const phase = here ? deriveRunPhase(status?.log, done, true) : null;
+    const lastDone = done.length ? done[done.length - 1].epoch : 0;
+    const target = runTargets[runningId];
+    const name = projects.find((p) => p.id === runningId)?.title;
+    const label = here
+      ? `${name ? `${name}: ` : ''}Epoch ${Math.max(phase.epoch || 0, lastDone)}${target ? ` of ${target}` : ''}, ${phase.label.toLowerCase()}`
+      : `${name || 'Another project'} is running in this tab`;
+    runBanner = (
+      <RunBanner
+        label={label}
+        paused={runControl.state === 'paused'}
+        onView={() => { if (!here) selectProject(runningId); setView('run'); }}
+        onPause={pauseCurrentRun}
+        onUnpause={unpauseCurrentRun}
+        onStop={stopCurrentRun}
+      />
+    );
+  }
 
   return (
-    <div className="dl-layout">
-      <div className="dl-sidebar">
-        <h3 className="dl-project-banner-title">Dataset Learning</h3>
+    <>
+      <AppHeader banner={runBanner} runActive={!!runningId} current={current} done={done} reachable={reachable} onStep={onStep} hasKey={keyReady} onOpenKey={() => setKeyOpen(true)} onOpenGuide={() => setGuideOpen(true)}>
+        {projects.length > 0 && view === 'setup' ? (
+          <ProjectPicker projects={projects} projectId={projectId || undefined} epochCounts={epochCounts} onSelectProject={(id) => selectProject(id)} onNewProject={newProject} onRenameProject={renameProject} onTrashProject={trashProject} />
+        ) : null}
+      </AppHeader>
 
-        <div className="dl-field">
-          <label className="dl-field-label">Project</label>
-          <select className="dl-select" value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-            <option value="">— new project —</option>
-            {projects.map((p) => <option key={p.id} value={p.id}>{p.title || p.id.slice(0, 8)}</option>)}
-          </select>
-        </div>
+      <main className="pf-container pf-main">
+        {showHero ? (
+          <Hero hasKey={keyReady} hasCsv={!!csvText} onOpenKey={() => setKeyOpen(true)}
+            onPreset={() => document.getElementById('pf-setup')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            onUseOwn={() => { setStep('data'); }} />
+        ) : null}
 
-        <div className="dl-field">
-          <label className="dl-field-label">Title</label>
-          <input className="dl-input" value={form.title} onChange={set('title')} placeholder="frontier-science-test" />
-        </div>
+        {error && view === 'run' ? (
+          <Callout tone="error" title={err?.title}>
+            {err?.hint} <span className="pf-mono">{error}</span>
+          </Callout>
+        ) : null}
 
-        <div className="dl-field">
-          <label className="dl-field-label">System prompt (<code>{'{{var}}'}</code> templated per row)</label>
-          <textarea className="dl-input" rows={4} value={form.system_prompt} onChange={set('system_prompt')} />
-          <p className="dl-hint">Only <code>{'{{column}}'}</code> placeholders you mention are substituted from each row.</p>
-        </div>
-
-        <div className="dl-field">
-          <label className="dl-field-label">Output format (self-describing JSON)</label>
-          <textarea className="dl-input" rows={3} value={form.output_format} onChange={set('output_format')} />
-          <p className="dl-hint">Postpended to the system prompt; e.g. {'{"answer":"only A/B/C/D"}'}.</p>
-        </div>
-
-        <div className="dl-field">
-          <label className="dl-field-label">
-            <input type="checkbox" className="dl-check" checked={form.open_ended} onChange={setChecked('open_ended')} />
-            {' '}Open-ended (rubric graded)
-          </label>
-        </div>
-
-        {!form.open_ended && (
-          <div className="dl-field">
-            <label className="dl-field-label">Golden answer column</label>
-            <input className="dl-input" value={form.golden_column} onChange={set('golden_column')} placeholder="answer" />
-          </div>
-        )}
-
-        {form.open_ended && (
-          <>
-            <div className="dl-field">
-              <label className="dl-field-label">Rubric mode</label>
-              <select className="dl-select" value={form.rubric_mode} onChange={set('rubric_mode')}>
-                <option value="per_row">one rubric per row (rubric column)</option>
-                <option value="global">one global rubric</option>
-              </select>
-            </div>
-            {form.rubric_mode === 'per_row' ? (
-              <div className="dl-field">
-                <label className="dl-field-label">Rubric column</label>
-                <input className="dl-input" value={form.rubric_column} onChange={set('rubric_column')} placeholder="answer" />
-              </div>
-            ) : (
-              <div className="dl-field">
-                <label className="dl-field-label">Global rubric (raw — overseer standardizes)</label>
-                <textarea className="dl-input" rows={4} value={form.rubric_json} onChange={set('rubric_json')} />
-              </div>
-            )}
-          </>
-        )}
-
-        <div className="dl-field">
-          <label className="dl-field-label">Holdout % / edit budget / meta new / meta edits / min citations</label>
-          <div className="dl-row">
-            <input className="dl-input dl-input-id" value={form.holdout_pct} onChange={set('holdout_pct')} />
-            <input className="dl-input dl-input-id" value={form.edit_budget} onChange={set('edit_budget')} />
-            <input className="dl-input dl-input-id" value={form.max_new_meta} onChange={set('max_new_meta')} />
-            <input className="dl-input dl-input-id" value={form.max_edits_meta} onChange={set('max_edits_meta')} />
-            <input className="dl-input dl-input-id" value={form.min_citations} onChange={set('min_citations')} />
-          </div>
-          <p className="dl-hint">holdout% · editBudget · metaNew · metaEdits · minCitations</p>
-        </div>
-
-        <button className="dl-btn" onClick={createProject} disabled={!!busy}>
-          {projectId ? 'Update project' : 'Create project'}
-        </button>
-
-        {projectId && (
-          <div className="dl-field" style={{ marginTop: 12 }}>
-            <label className="dl-field-label">CSV (drag-drop or paste)</label>
-            <textarea
-              className="dl-input"
-              rows={6}
-              value={csvText}
-              onChange={(e) => setCsvText(e.target.value)}
-              onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={onDrop}
-              placeholder="question,rubric&#10;&quot;What is a mammal?&quot;,&quot;Points: 1, Item: …&quot;"
-              style={drag ? { outline: '2px solid var(--accent, #6cf)' } : undefined}
+        {view === 'setup' ? (
+          <div id="pf-setup">
+            <SetupWizard
+              key={projectId || 'new'}
+              form={form}
+              onFormChange={setForm}
+              csvText={csvText}
+              onCsvChange={(t) => setCsvText(t)}
+              keyReady={keyReady}
+              onOpenKeyGate={() => setKeyOpen(true)}
+              busy={busy}
+              error={error}
+              projectExists={!!projectId}
+              onPreset={onPreset}
+              onCreateOrUpdate={onCreateOrUpdate}
+              numEpochs={numEpochs}
+              onNumEpochs={setNumEpochs}
+              onStart={() => { void startRun(); }}
+              canStart={canStart}
+              startDisabledReason={startDisabledReason}
+              step={step}
+              onStepChange={setStep}
             />
-            <div className="dl-actions">
-              <button className="dl-btn" onClick={upload} disabled={!!busy}>Upload CSV</button>
-              <div className="dl-actions">
-                <input className="dl-input dl-input-id" value={numEpochs} onChange={(e) => setNumEpochs(e.target.value)} />
-                <button className="dl-btn" onClick={startRun} disabled={!!busy}>Start {numEpochs} epoch(s)</button>
-              </div>
-            </div>
+            {projectId && hasRows ? (
+              <p className="pf-hint">
+                <button type="button" className="pf-btn" onClick={() => setView('run')}>Go to run dashboard</button>
+              </p>
+            ) : null}
           </div>
-        )}
-
-        {busy && <div className="dl-progress"><div className="dl-progress-fill" style={{ width: '100%' }} /></div>}
-        {error && <div className="dl-error">{error}</div>}
-      </div>
-
-      <div className="dl-content">
-        {project && (
-          <div className="dl-project-banner">
-            <div className="dl-project-banner-item"><strong>{project.title}</strong></div>
-            <div className="dl-project-banner-item">{project.open_ended ? 'open-ended' : 'closed'}</div>
-            <div className="dl-project-banner-item">{project.rubric_mode === 'per_row' ? `per-row rubric (${project.rubric_column})` : 'global rubric'}</div>
-            <div className="dl-project-banner-item">{rows.length} rows</div>
-            <div className="dl-project-banner-item">metric: {metricName}</div>
-          </div>
-        )}
-
-        <div className="dl-chart-title">Accuracy across epochs ({metricName})</div>
-        <LineChart points={chartPoints} />
-
-        <div className="dl-chart-title">Taxonomy ({status?.taxonomy?.length ?? 0} rule(s), accepted epoch {status?.taxonomyEpoch ?? 0})</div>
-        <div className="dl-policy">
-          {(status?.taxonomy || []).length === 0 ? (
-            <div className="dl-hint">(empty — rules are learned from wrong rows each epoch)</div>
-          ) : (
-            (status?.taxonomy || []).map((r) => <div key={r.rule_id}><strong>{r.rule_id}.</strong> {r.text}</div>)
-          )}
-        </div>
-
-        {/* Row history carousel */}
-        <div className="dl-chart-title">Row history</div>
-        {rows.length === 0 ? (
-          <div className="dl-hint">Upload a CSV to inspect per-row history.</div>
         ) : (
-          <div>
-            <div className="dl-actions">
-              <button className="dl-btn dl-btn-sm" onClick={() => setRowIdx((rowIdx - 1 + rows.length) % rows.length)}>←</button>
-              <span className="dl-statusline">row {rowIdx + 1}/{rows.length}</span>
-              <button className="dl-btn dl-btn-sm" onClick={() => setRowIdx((rowIdx + 1) % rows.length)}>→</button>
-              <label className="dl-field-label">from epoch</label>
-              <input className="dl-input dl-input-id" value={fromEpoch} onChange={(e) => setFromEpoch(num(e.target.value, 1))} />
-              <label className="dl-field-label">to epoch</label>
-              <input className="dl-input dl-input-id" value={toEpoch === 9999 ? '' : toEpoch} onChange={(e) => setToEpoch(num(e.target.value, 9999))} placeholder="∞" />
+          <div className="pf-stack">
+            <RunDashboard
+              status={status}
+              isRunning={running}
+              numEpochs={numEpochs}
+              onNumEpochs={setNumEpochs}
+              onStart={() => { void startRun(); }}
+              onResume={() => { void startRun(); }}
+              keyReady={keyReady}
+              onOpenKeyGate={() => setKeyOpen(true)}
+              projects={projects}
+              projectId={projectId}
+              onSelectProject={(id) => selectProject(id)}
+              onNewProject={newProject}
+              onRenameProject={renameProject}
+              onTrashProject={trashProject}
+              epochCounts={epochCounts}
+              runTarget={running ? runTargets[projectId] : undefined}
+              paused={running && runControl.state === 'paused'}
+              pausing={runControl.inFlight > 0}
+              onPause={pauseCurrentRun}
+              onUnpause={unpauseCurrentRun}
+              onStop={stopCurrentRun}
+            />
+            <div id="pf-snippet">
+              <Deliverable status={status} isRunning={running} openEnded={openEnded} onJumpToRun={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
             </div>
-            <div className="dl-policy" style={{ maxHeight: 260, overflowY: 'auto' }}>
-              <div className="dl-hint">{String(row?.payload?.[Object.keys(row?.payload || {})[0]] ?? '').slice(0, 300)}</div>
-              {filteredHistory.length === 0 ? (
-                <div className="dl-hint">(no history in this epoch range)</div>
-              ) : (
-                filteredHistory.map((h) => {
-                  const ok = h.correct != null ? h.correct : h.continuous_correct;
-                  return (
-                    <div key={h.epoch} style={{ marginTop: 8 }}>
-                      <div>
-                        <span className={'badge ' + (ok ? 'badge-ok' : 'badge-fail')}>epoch {h.epoch}</span>{' '}
-                        <span className="dl-hint">score {h.score}/{h.total} · cited [{h.cited_rules.join(',')}] · wrong_before {h.wrong_count_before}</span>
-                      </div>
-                      <div className="dl-hint">answer: {String(h.answer ?? '').slice(0, 240)}</div>
-                      {h.diagnosis && <div className="dl-hint">diagnosis: {String(h.diagnosis).slice(0, 240)}</div>}
-                      {h.dock && Array.isArray(h.dock) && h.dock.length > 0 && (
-                        <div className="dl-hint">dock: {h.dock.map((d) => `${d.criterion} -${d.points}`).join(', ')}</div>
-                      )}
-                    </div>
-                  );
-                })
-              )}
-            </div>
+            <Explorer status={status} isRunning={running} openEnded={openEnded} onJumpToRun={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+            <p className="pf-hint"><button type="button" className="pf-btn" onClick={() => { setView('setup'); setStep('review'); }}>Edit setup</button></p>
           </div>
         )}
+      </main>
 
-        {/* Epoch / meta carousel */}
-        <div className="dl-chart-title">Epoch + meta changes</div>
-        {epochs.length === 0 ? (
-          <div className="dl-hint">Start a run to inspect per-epoch meta changes.</div>
-        ) : (
-          <div>
-            <div className="dl-actions">
-              <button className="dl-btn dl-btn-sm" onClick={() => setEpochIdx((epochIdx - 1 + epochs.length) % epochs.length)}>←</button>
-              <span className="dl-statusline">epoch {epoch?.epoch} ({epochIdx + 1}/{epochs.length})</span>
-              <button className="dl-btn dl-btn-sm" onClick={() => setEpochIdx((epochIdx + 1) % epochs.length)}>→</button>
-              <span className={'badge ' + (epoch?.gate_passed ? 'badge-ok' : 'badge-fail')}>{epoch?.status}</span>
-            </div>
-            <div className="dl-policy" style={{ maxHeight: 260, overflowY: 'auto' }}>
-              <div className="dl-hint">
-                acc {num(epoch?.metrics?.accuracy, 0).toFixed(2)} · contAcc {num(epoch?.metrics?.continuousAccuracy, 0).toFixed(2)} ·
-                repairs {epoch?.metrics?.repairs ?? 0} · regressions {epoch?.metrics?.regressions ?? 0}
-              </div>
-              <div style={{ marginTop: 8 }}>
-                <strong>meta reasoning</strong>
-                <div className="dl-hint">{String(epoch?.meta_reasoning ?? '').slice(0, 400) || '(none)'}</div>
-              </div>
-              <div style={{ marginTop: 8 }}>
-                <strong>meta edits</strong>
-                {(epoch?.meta_edits || []).length === 0 ? (
-                  <div className="dl-hint">(none)</div>
-                ) : (
-                  (epoch?.meta_edits || []).map((edit, i) => (
-                    <div key={i}><EditBadge edit={edit} /> <span className="dl-hint">{String(edit.text ?? '').slice(0, 160)}</span></div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Live log */}
-        <div className="dl-chart-title">Live log</div>
-        <div className="dl-policy" ref={logRef} style={{ maxHeight: 220, overflowY: 'auto', fontFamily: 'monospace', fontSize: 12 }}>
-          {(status?.log || []).length === 0 ? (
-            <div className="dl-hint">(no log yet)</div>
-          ) : (
-            (status?.log || []).map((entry, i) => (
-              <div key={i}><span className="dim">[{entry.epoch}]</span> {entry.message}</div>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
+      <TutorialModal open={guideOpen} onClose={closeGuide} />
+      <KeyGate
+        open={keyOpen}
+        apiKey={getApiKey()}
+        model={getModel()}
+        onSaveKey={saveKey}
+        onModelChange={(m) => setModel(m)}
+        onClose={() => { setKeyOpen(false); setKeyReady(hasApiKey()); }}
+      />
+    </>
   );
 }

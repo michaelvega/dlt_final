@@ -23,17 +23,28 @@ import {
   buildOutputFormatText,
   buildOverseerSystemPrompt,
   buildOverseerUserContent,
+  buildProgramFixerSystemPrompt,
+  buildProgramFixerUserContent,
+  buildProgramsText,
   buildProposerSystemPrompt,
   buildProposerUserContent,
   buildRootCausesText,
   buildRubricGraderSystemPrompt,
   buildRubricGraderUserContent,
   buildStudentSystemPrompt,
+  buildStudentToolsText,
   buildStudentUserPrompt,
   buildTaxonomyText,
+  buildToolResultText,
   buildWrongRowsText,
   renderTemplate,
 } from './prompts.js'
+import { callProgram, normalizeProgram, programsEnabled } from './programs.js'
+
+// Tool calls a student may make on one row before it must answer.
+const MAX_TOOL_CALLS = Number(globalThis.process?.env?.DL_STUDENT_MAX_TOOL_CALLS) > 0
+  ? Number(globalThis.process.env.DL_STUDENT_MAX_TOOL_CALLS)
+  : 6
 
 export const VALID_OPS = new Set(['append', 'edit', 'combine', 'delete'])
 
@@ -89,17 +100,42 @@ export async function runStudent({ renderedBasePrompt, taxonomyRules, outputForm
     ? (rowText ?? '').replaceAll('{{taxonomy}}', taxonomyText || '(no rules yet)')
     : rowText
 
-  const systemPrompt = buildStudentSystemPrompt({
+  let systemPrompt = buildStudentSystemPrompt({
     basePrompt,
     taxonomyText: hasTaxonomy ? '' : taxonomyText,
     outputFormatText: buildOutputFormatText(outputFormat),
     citationInstruction: buildCitationInstruction(),
   })
 
-  const { response } = await guardedChatCompletion([
-    { role: 'system', content: systemPrompt },
-    buildStudentUserPrompt(userContent),
-  ])
+  // Rules with a tested program are offered as tools. With none, this is the
+  // original single call.
+  const toolRules = programsEnabled() ? (taxonomyRules ?? []).filter((rule) => rule.program) : []
+  if (toolRules.length > 0) systemPrompt += '\n\n' + buildStudentToolsText(toolRules, MAX_TOOL_CALLS)
+
+  const messages = [{ role: 'system', content: systemPrompt }, buildStudentUserPrompt(userContent)]
+  const toolCalls = []
+  let { response } = await guardedChatCompletion(messages)
+  while (toolRules.length > 0) {
+    const call = parseJsonObject(response?.content ?? '')?.tool_call
+    if (!call || typeof call !== 'object') break
+    messages.push({ role: 'assistant', content: response?.content ?? '' })
+    const name = typeof call.name === 'string' ? call.name : ''
+    const rule = toolRules.find((r) => r.program.name === name)
+    let result
+    if (toolCalls.length >= MAX_TOOL_CALLS) {
+      result = { ok: false, error: 'tool budget used up' }
+    } else if (!rule) {
+      result = { ok: false, error: `no tool named "${name}". Tools: ${toolRules.map((r) => r.program.name).join(', ')}` }
+    } else {
+      result = await callProgram(rule.program, call.args && typeof call.args === 'object' ? call.args : {})
+    }
+    if (toolCalls.length < MAX_TOOL_CALLS) toolCalls.push({ name, ruleId: rule?.rule_id ?? null, ok: result.ok })
+    const callsLeft = MAX_TOOL_CALLS - toolCalls.length
+    messages.push({ role: 'user', content: buildToolResultText(name, result, callsLeft) })
+    const wasOverBudget = result.error === 'tool budget used up'
+    ;({ response } = await guardedChatCompletion(messages))
+    if (wasOverBudget) break // one forced final answer; a further tool_call is graded as is
+  }
 
   const answer = response?.content ?? ''
   const parsed = parseJsonObject(answer)
@@ -110,10 +146,17 @@ export async function runStudent({ renderedBasePrompt, taxonomyRules, outputForm
     predictedLabel = String(parsed[labelKey])
   }
 
+  // A tool the student actually ran counts as a citation of its rule.
+  const citedRuleIds = toRuleIds(parsed?.cited_rules)
+  for (const call of toolCalls) {
+    if (call.ok && call.ruleId != null && !citedRuleIds.includes(call.ruleId)) citedRuleIds.push(call.ruleId)
+  }
+
   return {
     answer,
-    citedRuleIds: toRuleIds(parsed?.cited_rules),
+    citedRuleIds,
     predictedLabel,
+    toolCalls,
   }
 }
 
@@ -178,24 +221,53 @@ export async function diagnose({ taxonomyRules, wrongRows, taxonomyHistoryText }
 }
 
 /**
- * Rewrite the taxonomy to address the diagnostician's root causes. Sees the
- * wrong rows (with score / maxScore / plain sample answer) and the root causes;
- * blind to the rubric, per-criterion dock, prior history, and scorecards.
+ * Rewrite the taxonomy to address the diagnostician's root causes. By default
+ * sees the wrong rows (with score / maxScore / plain sample answer) and the
+ * root causes; blind to the rubric, per-criterion dock, prior history, and
+ * scorecards. With `showDock`, the rows carry the rubric dock (criterion,
+ * points, reason) instead; the full rubric is still withheld.
+ * @param {Object} args
+ * @param {boolean} [args.showDock=false]
  * @returns {Promise<{reasoning: string, edits: Array<Object>}>}
  */
-export async function rewrite({ taxonomyRules, wrongRows, rootCauses, editBudget, taxonomyHistoryText }) {
+export async function rewrite({ taxonomyRules, wrongRows, rootCauses, editBudget, taxonomyHistoryText, showDock = false }) {
+  const allowPrograms = programsEnabled()
   const { parsed } = await runJsonLLM({
-    systemPrompt: buildProposerSystemPrompt(),
+    systemPrompt: buildProposerSystemPrompt(showDock, allowPrograms),
     userContent: buildProposerUserContent({
       taxonomyText: buildTaxonomyText(taxonomyRules),
       wrongRowsText: buildWrongRowsText(wrongRows),
       rootCausesText: buildRootCausesText(rootCauses),
       editBudget,
       taxonomyHistoryText,
+      showDock,
+      programsText: allowPrograms ? buildProgramsText(taxonomyRules) : '',
     }),
     parse: parseReasoningEdits,
   })
   return parsed
+}
+
+/**
+ * Repair a rule program's code after a failed test run (tests stay fixed).
+ * @param {{program: object, error: string}} args
+ * @returns {Promise<{reasoning: string, code: string}|null>} null when unparseable
+ */
+export async function fixProgram({ program, error }) {
+  try {
+    const { parsed } = await runJsonLLM({
+      systemPrompt: buildProgramFixerSystemPrompt(),
+      userContent: buildProgramFixerUserContent({ program, error }),
+      parse: (json) => {
+        const obj = parseJsonObject(json)
+        return { reasoning: firstString(obj?.reasoning), code: typeof obj?.code === 'string' ? obj.code : '' }
+      },
+    })
+    return parsed.code ? parsed : null
+  } catch (err) {
+    if (/parse failed/.test(err?.message ?? '')) return null
+    throw err
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -259,17 +331,29 @@ function normalizeEdit(entry) {
 
   if (typeof entry.text !== 'string' || entry.text.trim() === '') return null
 
-  if (entry.op === 'append') return { op: 'append', text: entry.text }
+  // Optional rule program: an object attaches one, null (edit only) removes
+  // one, absent leaves it alone. A program that fails validation drops the
+  // whole edit, since its text likely tells the student to call the tool.
+  let program
+  if (entry.program === null && entry.op === 'edit') {
+    program = null
+  } else if (entry.program != null) {
+    program = normalizeProgram(entry.program)
+    if (!program) return null
+  }
+  const withProgram = (edit) => (program === undefined ? edit : { ...edit, program })
+
+  if (entry.op === 'append') return withProgram({ op: 'append', text: entry.text })
 
   if (entry.op === 'edit') {
     const ruleId = toRuleId(entry.rule_id)
     if (ruleId === null) return null
-    return { op: 'edit', rule_id: ruleId, text: entry.text }
+    return withProgram({ op: 'edit', rule_id: ruleId, text: entry.text })
   }
 
   const ruleIds = toRuleIds(entry.rule_ids)
   if (ruleIds.length === 0) return null
-  return { op: 'combine', rule_ids: ruleIds, text: entry.text }
+  return withProgram({ op: 'combine', rule_ids: ruleIds, text: entry.text })
 }
 
 // ---------------------------------------------------------------------------
@@ -302,13 +386,17 @@ function toRootCauses(value) {
   return causes
 }
 
-function parseGrading(json, fallbackTotal) {
+export function parseGrading(json, fallbackTotal) {
   const obj = parseJsonObject(json)
+  const trueTotal = fallbackTotal > 0 ? fallbackTotal : 0
   if (!obj || Array.isArray(obj)) {
-    return { score: 0, total: fallbackTotal > 0 ? fallbackTotal : 0, dock: [] }
+    return { score: 0, total: trueTotal, dock: [] }
   }
 
-  const total = positiveNumber(obj.total, fallbackTotal > 0 ? fallbackTotal : 0)
+  // The rubric's positive-weight sum is the true denominator. The grader's
+  // reported total is only a fallback when the rubric has no usable weights, so
+  // a grader that under-reports 56 for a 71-point rubric cannot shrink the total.
+  const total = trueTotal > 0 ? trueTotal : positiveNumber(obj.total, 0)
   const score = total > 0 ? Math.min(Math.max(Number(obj.score) || 0, 0), total) : 0
   return { score, total, dock: toDock(obj.dock) }
 }
@@ -320,7 +408,7 @@ function parseGrading(json, fallbackTotal) {
  * @param {string|undefined} rubric
  * @returns {number}
  */
-function rubricTotalFromText(rubric) {
+export function rubricTotalFromText(rubric) {
   if (!rubric || typeof rubric !== 'string') return 0
   try {
     const parsed = JSON.parse(rubric)

@@ -1,295 +1,259 @@
 /**
- * Data access layer — reads static files + API from the `--serve` backend
- * (port 8080), proxied by Vite. Zero backend changes: parsing is reimplemented
- * client-side where the server serves raw files.
+ * Browser data access layer for the static demo.
+ *
+ * This replaces the old Node HTTP API (`src/dataset-learning-v2/http.js`). Each
+ * function mirrors the response shape the React page used, but runs in-process
+ * against the shared engine and the sql.js / IndexedDB data layer — there is no
+ * server and no `/api/*` request.
+ *
+ * Like the old HTTP handler, every entry point returns `{ ok: false, error }`
+ * instead of throwing, so the UI can render failures in its error box.
  */
 
-async function getText(url) {
+import * as db from './engine/db.browser.js';
+import * as engine from '../../src/dataset-learning-v2/engine.js';
+import { initDb, flushDb } from './engine/db.browser.js';
+import { RunStoppedError, resetRunControl } from './engine/llm.browser.js';
+
+export { initDb, flushDb };
+export {
+  getApiKey,
+  setApiKey,
+  hasApiKey,
+  getModel,
+  setModel,
+  getBaseUrl,
+  setBaseUrl,
+  pauseRun,
+  resumeRun,
+  stopRun,
+  getRunControl,
+} from './engine/llm.browser.js';
+
+// One in-flight epoch loop per project. The engine's runAll is long-lived, so
+// clicking Start twice must not start two loops over the same rows.
+const running = new Set();
+
+function requireObject(body) {
+  if (body && typeof body === 'object' && !Array.isArray(body)) return body;
+  throw new Error('invalid request body');
+}
+
+async function withDb(fn) {
   try {
-    const r = await fetch(url, { cache: 'no-cache' });
-    if (!r.ok) return '';
-    return await r.text();
-  } catch {
-    return '';
+    await initDb();
+    return await fn();
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
-
-async function getJSON(url) {
-  const t = await getText(url);
-  if (!t) return null;
-  try { return JSON.parse(t); } catch { return null; }
-}
-
-/** Shared fetch for the JSON APIs. `{ ok, ...body }`, or `{ ok, rows }` for arrays. */
-async function requestJson(url, options = {}) {
-  try {
-    const r = await fetch(url, options);
-    const data = await r.json().catch(() => null);
-    if (Array.isArray(data)) return { ok: r.ok, rows: data };
-    return { ok: r.ok, ...(data || {}) };
-  } catch {
-    return { ok: false, error: 'Server unreachable' };
-  }
-}
-
-export async function postJson(url, body) {
-  return requestJson(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
-}
-
-export async function putJson(url, body) {
-  return requestJson(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
-}
-
-export async function patchJson(url, body) {
-  return requestJson(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) });
-}
-
-export async function deleteJson(url) {
-  return requestJson(url, { method: 'DELETE' });
-}
-
-/** ── Browser agent — run index + static files ─────────────────────────── */
-
-/** Array of { dir, task, actions, surprises, cost_usd, stop_reason, wall_seconds, escalation_tier } */
-export async function fetchRunIndex() {
-  return (await getJSON('/runs-index.json')) || [];
-}
-
-/** Full metrics for one run. */
-export async function fetchMetrics(dir) {
-  return await getJSON(`/runs/${dir}/metrics.json`);
-}
-
-/** Client-side port of src/log-writer.js parseLog. */
-export function parseLogText(text) {
-  const steps = [];
-  let current = null;
-  let inAria = false;
-  let inPlan = false;
-  let inDom = false;
-
-  for (const raw of text.split('\n')) {
-    const line = raw.trim();
-    if (inPlan) {
-      if (line === '[END PLAN]') inPlan = false;
-      continue;
-    }
-    if (line.startsWith('[PLAN]')) { inPlan = true; continue; }
-    if (line.startsWith('[STEP ')) {
-      if (current) steps.push(current);
-      current = { step: parseInt(line.slice(6, -1), 10), action: '', url: '', aria: '', dom: '', expect: '', matched: true, screenshot: '' };
-      inAria = false; inDom = false;
-      continue;
-    }
-    if (!current) continue;
-
-    if (line === '[DOM]') { inDom = true; continue; }
-    if (line === '[END DOM]') { inDom = false; continue; }
-    if (inDom) { current.dom += raw + '\n'; continue; }
-
-    if (line === '[ARIA]') { inAria = true; continue; }
-    if (line === '[END ARIA]') { inAria = false; continue; }
-    if (inAria) { current.aria += raw + '\n'; continue; }
-
-    if (line.startsWith('[ACTION] ')) current.action = line.slice(9);
-    else if (line.startsWith('[URL] ')) current.url = line.slice(6);
-    else if (line.startsWith('[EXPECT] ')) current.expect = line.slice(9);
-    else if (line.startsWith('[MATCH] ')) current.matched = line.slice(8) === 'true';
-    else if (line.startsWith('[SCREENSHOT] ')) current.screenshot = line.slice(13);
-  }
-  if (current) steps.push(current);
-  return steps.map(s => ({ ...s, aria: s.aria.trim(), dom: s.dom.trim() }));
-}
-
-export async function fetchSteps(dir) {
-  return parseLogText(await getText(`/runs/${dir}/logs/log.txt`));
-}
-
-export function parseTranscript(text) {
-  return text.trim().split('\n').map(line => {
-    try {
-      const e = JSON.parse(line);
-      const resp = e.response || '';
-      const s = resp.split(/[.!?]\s/)[0] || '';
-      return {
-        invocation: e.invocation ?? '?',
-        action: e.has_plan ? 'Plan' : (e.tool_rounds > 1 ? 'Tools' : 'Think'),
-        thought: s.slice(0, 150) + (s.length > 150 ? '…' : ''),
-      };
-    } catch { return null; }
-  }).filter(Boolean);
-}
-
-export async function fetchThoughts(dir) {
-  return parseTranscript(await getText(`/runs/${dir}/logs/transcript.jsonl`));
-}
-
-export async function fetchPlaybook(dir) {
-  return await getText(`/runs/${dir}/playbook.md`);
-}
-
-export async function fetchLog(dir) {
-  return await getText(`/runs/${dir}/logs/log.txt`);
-}
-
-/** Project-level global TAXONOMY.md. */
-export async function fetchGlobalTaxonomy() {
-  return await getText('/TAXONOMY.md');
-}
-
-/** ── Browser agent — launcher + live stream (src/monitor-server.js) ── */
-
-export async function runMonitor(task, flags = {}) {
-  try {
-    const r = await fetch('/api/run', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ task, ...flags }),
-    });
-    const j = await r.json().catch(() => null);
-    return { ok: r.ok, ...(j || {}) };
-  } catch {
-    return { ok: false, error: 'Server unreachable — is `node src/index.js --serve` running?' };
-  }
-}
-
-export async function fetchAgentStatus() {
-  return await getJSON('/api/status');
-}
-
-export async function submitAnswer(dir, answer) {
-  try {
-    const r = await fetch('/api/answer', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ dir, answer }),
-    });
-    const j = await r.json().catch(() => null);
-    return { ok: r.ok, ...(j || {}) };
-  } catch {
-    return { ok: false, error: 'Server unreachable' };
-  }
-}
-
-export async function fetchQuestion(dir) {
-  return await getText(`/runs/${dir}/question.txt`);
-}
-
-export async function deleteRun(dir) {
-  try {
-    const r = await fetch(`/api/runs/${encodeURIComponent(dir)}`, { method: 'DELETE' });
-    const j = await r.json().catch(() => null);
-    return { ok: r.ok, ...(j || {}) };
-  } catch {
-    return { ok: false, error: 'Server unreachable' };
-  }
-}
-
-/** SSE stream of monitor.js stdout. */
-export function subscribeAgentStream(handlers = {}) {
-  const es = new EventSource('/api/stream');
-  const route = (type) => (ev) => {
-    let data = null;
-    try { data = JSON.parse(ev.data); } catch { data = { raw: ev.data }; }
-    if (handlers[type]) handlers[type](data);
-  };
-  es.addEventListener('hello', route('hello'));
-  es.addEventListener('out', route('out'));
-  es.addEventListener('status', route('status'));
-  es.addEventListener('run_dir', route('runDir'));
-  es.onerror = handlers.error || (() => {});
-  return () => es.close();
-}
-
-export function unique(arr) {
-  return [...new Set(arr)];
-}
-
-export function extractTitle(aria) {
-  if (!aria) return '(unknown)';
-  const m = aria.match(/heading "([^"]+)"\s*\[level=1\]/);
-  return m ? m[1] : (aria.split('\n')[0]?.replace(/^-\s*/, '').slice(0, 80) || '(unknown)');
-}
-
-/** ── Dataset Learning (src/dataset-learning-v2/http.js) ────────── */
-
-const DL2 = '/api/dataset-learning-v2';
 
 export function fetchDatasetLearningV2Projects() {
-  return requestJson(`${DL2}/projects`);
+  return withDb(() => ({ ok: true, projects: db.listProjects().map(mapProject) }));
 }
 
 export function createDatasetLearningV2Project(body) {
-  return postJson(`${DL2}/projects`, body);
+  return withDb(async () => {
+    const project = await engine.createProject(requireObject(body));
+    return { ok: true, project: mapProject(project) };
+  });
 }
 
 /** Full status: { project, epochs, taxonomy, taxonomyEpoch, rows, rowHistory, scorecards, log }. */
 export function fetchDatasetLearningV2Project(id) {
-  return requestJson(`${DL2}/projects/${encodeURIComponent(id)}`);
+  return withDb(() => getStatus(id));
 }
 
 export function uploadDatasetV2Csv(projectId, csvText) {
-  return postJson(`${DL2}/projects/${encodeURIComponent(projectId)}/upload`, { csvText });
+  return withDb(async () => {
+    if (typeof csvText !== 'string' || !csvText.trim()) {
+      return { ok: false, error: 'csvText is required' };
+    }
+    const result = await engine.uploadCsv(projectId, csvText);
+    return { ok: true, ...result };
+  });
 }
 
 export function configureDatasetV2Project(projectId, body) {
-  return postJson(`${DL2}/projects/${encodeURIComponent(projectId)}/configure`, body);
+  return withDb(() => {
+    const patch = {};
+    const fields = ['system_prompt', 'golden_column', 'rubric_mode', 'rubric_column', 'sample_answer_column', 'open_ended', 'output_format', 'rubric_json', 'holdout_pct', 'edit_budget', 'max_new_meta', 'max_edits_meta', 'min_citations', 'title', 'description'];
+    for (const key of fields) {
+      if (key in body) patch[key] = body[key];
+    }
+    if (Object.keys(patch).length === 0) return { ok: false, error: 'nothing to update' };
+    const project = db.updateProject(projectId, patch);
+    if (!project) return { ok: false, error: 'project not found' };
+    return { ok: true, project: mapProject(project) };
+  });
 }
 
-export function startDatasetLearningV2(projectId, numEpochs) {
-  return postJson(`${DL2}/projects/${encodeURIComponent(projectId)}/start`, { numEpochs });
+export function startDatasetLearningV2(projectId, numEpochs, opts = {}) {
+  return withDb(async () => {
+    const project = db.getProject(projectId);
+    if (!project) return { ok: false, error: 'project not found' };
+    if (running.has(projectId)) {
+      return { ok: false, error: 'a run is already in progress for this project' };
+    }
+
+    const epochs = Number(numEpochs) > 0 ? Number(numEpochs) : 1;
+    await engine.seedInitialTaxonomy(projectId);
+
+    const runOpts = {};
+    if (Number.isInteger(opts?.consecutiveRejections) && opts.consecutiveRejections >= 0) {
+      runOpts.consecutiveRejections = opts.consecutiveRejections;
+    }
+
+    resetRunControl();
+    running.add(projectId);
+    void engine.runAll(projectId, epochs, runOpts)
+      .catch((err) => {
+        const stopped = err instanceof RunStoppedError;
+        const message = err instanceof Error ? err.message : String(err);
+        try {
+          db.appendLog(projectId, 0, stopped ? 'run stopped by user (the unfinished epoch is discarded)' : `run error: ${message}`);
+        } catch {
+          console.error('dataset-learning run failed:', message);
+        }
+      })
+      .finally(() => {
+        running.delete(projectId);
+        resetRunControl();
+      });
+
+    return { ok: true, numEpochs: epochs };
+  });
 }
 
-/** ── Synthetic Data (src/synthetic-data/http.js) ──────────────── */
-
-export function fetchSyntheticRuns() {
-  return requestJson('/api/synthetic/runs');
+export function deleteDatasetLearningV2Project(projectId) {
+  return withDb(() => {
+    const project = db.getProject(projectId);
+    if (!project) return { ok: false, error: 'project not found' };
+    db.resetProjectData(projectId);
+    return { ok: true };
+  });
 }
 
-export function createSyntheticRun(body) {
-  return postJson('/api/synthetic/create', body);
+/** Permanently delete a project and all of its data. Refuses while a run is in flight. */
+export function trashDatasetLearningV2Project(projectId) {
+  return withDb(async () => {
+    const project = db.getProject(projectId);
+    if (!project) return { ok: false, error: 'project not found' };
+    if (running.has(projectId)) return { ok: false, error: 'Stop the run before deleting this project.' };
+    db.deleteProject(projectId);
+    await flushDb();
+    return { ok: true };
+  });
 }
 
-export function fetchSyntheticRun(name) {
-  return requestJson(`/api/synthetic/runs/${encodeURIComponent(name)}`);
+/** True while an epoch loop started by this tab is in flight for the project. */
+export function isRunning(projectId) {
+  return running.has(projectId);
 }
 
-export function fetchSyntheticProgress(name) {
-  return requestJson(`/api/synthetic/runs/${encodeURIComponent(name)}/progress`);
+/** Validate an OpenRouter key. Never throws. -> { ok, label?, usage?, limit?, error? } */
+export async function testOpenRouterKey(key) {
+  const k = String(key ?? '').trim();
+  if (!k) return { ok: false, error: 'Paste a key first.' };
+  try {
+    const res = await fetch('https://openrouter.ai/api/v1/auth/key', {
+      headers: { Authorization: `Bearer ${k}` },
+    });
+    if (res.status === 401 || res.status === 403) return { ok: false, error: 'OpenRouter rejected this key (401). Check it and try again.' };
+    if (!res.ok) return { ok: false, error: `OpenRouter returned HTTP ${res.status}.` };
+    const json = await res.json().catch(() => ({}));
+    const d = json?.data ?? {};
+    return { ok: true, label: d.label ?? null, usage: d.usage ?? null, limit: d.limit ?? null };
+  } catch (err) {
+    return { ok: false, error: 'Network error reaching OpenRouter. Check your connection.' };
+  }
 }
 
-export function fetchSyntheticStatus(name) {
-  return requestJson(`/api/synthetic/runs/${encodeURIComponent(name)}/status`);
+// --- handlers ---------------------------------------------------------------
+
+function getStatus(projectId) {
+  const project = db.getProject(projectId);
+  if (!project) return { ok: false, error: 'project not found' };
+
+  const epochs = db.listEpochs(projectId).map(mapEpoch);
+  const accepted = db.getLatestAcceptedVersion(projectId);
+  const rows = db.getRows(projectId).map((row) => ({ id: row.id, payload: row.payload, split: row.split }));
+
+  const rowHistory = {};
+  for (const row of rows) {
+    const history = db.getRowHistory(projectId, row.id).map(mapRowHistory);
+    if (history.length > 0) rowHistory[row.id] = history;
+  }
+
+  const scorecards = {};
+  for (const epoch of epochs) {
+    const cards = db.getScorecard(projectId, epoch.epoch);
+    if (cards.length > 0) scorecards[epoch.epoch] = cards;
+  }
+
+  return {
+    ok: true,
+    project: mapProject(project),
+    epochs,
+    taxonomy: accepted ? accepted.rules_json : [],
+    taxonomyEpoch: accepted ? accepted.epoch : 0,
+    rows,
+    rowHistory,
+    scorecards,
+    log: db.getLog(projectId).map((entry) => ({ epoch: entry.epoch, message: entry.message })),
+  };
 }
 
-export function proposeSyntheticFactors(name, seedFactors) {
-  return postJson(`/api/synthetic/runs/${encodeURIComponent(name)}/propose-factors`, { seedFactors });
+// --- mappers (same shape as src/dataset-learning-v2/http.js) ----------------
+
+function mapProject(row) {
+  if (!row) return row;
+  return {
+    id: row.id,
+    title: row.title ?? null,
+    description: row.description ?? null,
+    system_prompt: row.system_prompt ?? null,
+    output_format: row.output_format ?? null,
+    golden_column: row.golden_column ?? null,
+    rubric_json: row.rubric_json ?? null,
+    rubric_mode: row.rubric_mode ?? 'global',
+    rubric_column: row.rubric_column ?? null,
+    sample_answer_column: row.sample_answer_column ?? null,
+    open_ended: Number(row.open_ended) === 1,
+    columns_json: row.columns_json ?? [],
+    holdout_pct: row.holdout_pct ?? null,
+    edit_budget: row.edit_budget ?? null,
+    max_new_meta: row.max_new_meta ?? null,
+    max_edits_meta: row.max_edits_meta ?? null,
+    min_citations: row.min_citations ?? null,
+    created_at: row.created_at ?? null,
+    updated_at: row.updated_at ?? null,
+  };
 }
 
-export function approveSyntheticFactors(name, factors) {
-  return postJson(`/api/synthetic/runs/${encodeURIComponent(name)}/approve-factors`, { factors });
+function mapEpoch(row) {
+  return {
+    epoch: row.epoch,
+    status: row.status,
+    gate_passed: Number(row.gate_passed) === 1,
+    metrics: row.metrics_json ?? {},
+    meta_reasoning: row.meta_reasoning ?? null,
+    meta_edits: row.meta_edits_json ?? [],
+  };
 }
 
-export function fetchSyntheticPreview(name) {
-  return requestJson(`/api/synthetic/runs/${encodeURIComponent(name)}/preview`);
-}
-
-export function stopSyntheticRun(name) {
-  return postJson(`/api/synthetic/runs/${encodeURIComponent(name)}/stop`, {});
-}
-
-export function resumeSyntheticRun(name) {
-  return postJson(`/api/synthetic/runs/${encodeURIComponent(name)}/resume`, {});
-}
-
-export function syntheticDownloadUrl(name) {
-  return `/api/synthetic/runs/${encodeURIComponent(name)}/download`;
-}
-
-export function renameSyntheticRun(name, newName) {
-  return patchJson(`/api/synthetic/runs/${encodeURIComponent(name)}`, { newName });
-}
-
-export function deleteSyntheticRun(name) {
-  return deleteJson(`/api/synthetic/runs/${encodeURIComponent(name)}`);
+function mapRowHistory(row) {
+  return {
+    epoch: row.epoch,
+    answer: row.answer ?? null,
+    predicted_label: row.predicted_label ?? null,
+    cited_rules: row.cited_rule_ids_json ?? [],
+    score: row.rubric_score ?? null,
+    total: row.rubric_total ?? null,
+    dock: row.rubric_dock_json ?? null,
+    correct: row.correct ?? null,
+    continuous_correct: row.continuous_correct ?? null,
+    diagnosis: row.diagnosis ?? null,
+    wrong_count_before: row.wrong_count_before ?? 0,
+  };
 }

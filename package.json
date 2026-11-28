@@ -1,16 +1,26 @@
 {
-  "name": "retrodict-browser",
+  "name": "procept-foundry-demo",
   "version": "1.0.0",
-  "description": "Retrodict paradigm applied to browser agents — scientific debugging loop with ARIA snapshots, expectation checking, and escalation ladder",
+  "description": "Static Dataset Learning demo — the dataset-learning-v2 APO loop running entirely in the browser",
   "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node src/index.js",
-    "test": "node --test test/*.test.js"
+    "dev": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "preview": "npm --prefix web run preview",
+    "smoke": "node src/dataset-learning-v2/smoke-test.js",
+    "frontier": "node src/dataset-learning-v2/run-frontier.js",
+    "research": "node src/dataset-learning-v2/run-research.js",
+    "research:sample": "node src/dataset-learning-v2/run-research-sample.js",
+    "test": "node --test src/dataset-learning-v2/*.test.js",
+    "perovskite:csv": "node src/dataset-learning-v2/build-perovskite-csv.js",
+    "perovskite": "node src/dataset-learning-v2/run-perovskite.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
     "dotenv": "^17.4.2",
-    "openai": "^7.4.0",
-    "playwright": "^1.52.0"
+    "undici": "^8.12.4"
   }
 }

@@ -1,15 +1,19 @@
 # dataset-learning-v2 — build contract (source of truth)
 
+> Historical v2 contract. `CONTRACT-V3.md` describes the current agent
+> boundaries, scorecards, and gate changes; where the two differ, the code in
+> `engine.js` / `metrics.js` is authoritative.
+
 Read this fully before writing any file. Every file here implements EXACTLY the
 exports and data shapes below. Do NOT rename exports, change signatures, or
 invent extra files. This is ESM JavaScript (package.json has `"type":"module"`),
 Node >= 22. No TypeScript. No external npm deps — use `node:sqlite`, `node:crypto`,
 `node:fs`, global `fetch`.
 
-## Paths (absolute)
+## Paths
 
-- Module root: `/Users/silibama/Documents/dreambox/retrodict-browser/src/dataset-learning-v2/`
-- SQLite file: `/Users/silibama/Documents/dreambox/retrodict-browser/dataset-learning-v2.db`
+- Module root: `src/dataset-learning-v2/`
+- SQLite file: `./dataset-learning-v2.db` (current directory; override with `DL_DB_PATH`)
 
 ## Files to write (one per agent)
 
