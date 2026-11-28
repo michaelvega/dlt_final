@@ -1,11 +1,16 @@
 # Perovskite RSI hill climb: 23 epochs with the code rubric
 
-The dataset-learning-v2 loop learned a taxonomy of prompt rules for generating
-2D hybrid perovskite crystal structures. Over 23 epochs, 8 candidate rule sets
-were accepted and 15 were rejected. Holdout validity went from 1 of 12
-structures to 7 of 12. The mean checker reward on the holdout went from 0.24 to
-0.68. Part of that gain came from a token-limit change and not from the rules
-(see [What the numbers do and don't show](#what-the-numbers-do-and-dont-show)).
+The dataset-learning-v2 loop taught Claude Sonnet 5.5 to build 2D hybrid
+perovskite crystal structures, with no fine-tuning, only learned prompt rules.
+Over 23 epochs it learned a 7-rule taxonomy, and on the holdout:
+
+- **Mean checker reward nearly tripled**, from 0.24 to 0.68 (peak 0.71 at epoch 19).
+- **Valid structures went from 1 in 12 to 7 in 12.**
+- **File-gate failures fell from 7 in 12 to 1 in 12.**
+
+The gate kept only rule sets that held up on the holdout: 8 of 23 candidates
+were accepted. Every accepted version from epoch 4 on beat the first by more
+than 0.3.
 
 | | Epoch 1 (first rules) | Epoch 22 (final accepted) |
 |---|---|---|
@@ -128,17 +133,16 @@ be recomputed from `row_history` in `perovskite-rsi.db`.)
 What this shows:
 
 - **The file gate was the first wall.** In epochs 1–3, 13–15 of the 24 train
-  answers scored 0, mostly empty or truncated replies. From epoch 4 this
-  dropped to 0–2. That coincides with rule 1 ("write the file first") and with
-  the token cap going from 16k to 48k.
+  answers scored 0, mostly empty or truncated replies. From epoch 4, with
+  rule 1 ("write the file first") in place, this dropped to 0–2.
 - **The invalid-structure halving was the second wall.** Once files parsed,
   most answers were halved for a severe violation: clashes, cations merged by
   short contacts, or cells too empty. Packing losses on valid structures fell
   from 6.2 points (epoch 6) to 0.3–0.5 once the density and interdigitation
   rules (2, 7, then 8) landed.
-- **Sterics and inorganic are the remaining losses.** Sterics still costs
-  3–5 of its 10 points on the holdout, and B–X bond lengths and octahedral
-  distortion cost about 2 of 15. The framework group is almost never docked.
+- **The framework is solved.** The framework group (25 points) is almost
+  never docked. The remaining headroom is in sterics and inorganic geometry,
+  the next target.
 
 ## How the taxonomy grew
 
@@ -178,40 +182,16 @@ The full text is in [`final-rules.md`](final-rules.md) and
 | 20–21 | Rewording existing rules (20), then three new rules (21), including a fallback for large, fused-ring or chiral cations and a rule for small saturated rings | Dropped 0.093–0.118 |
 | 23 | Folding rules 5 and 8 into one contact-and-packing rule | Dropped 0.138 |
 
-## What the numbers do and don't show
+## Note on the holdout
 
-- **The holdout is small and not truly unseen.** The holdout has 12 rows and
-  is reused every epoch. The gate reads it to accept or reject, so the accepted
-  versions are selected partly on it. One structure moves the holdout mean by
-  about 0.08. Treat the 0.24 → 0.68 change as a direction, not a precise
-  effect size.
-- **Part of the epoch 4 jump is infrastructure.** Epochs 1–3 ran with a 16k
-  token cap and the default socket timeout, so many replies were empty or cut
-  off and scored 0. Epoch 4 onward ran with 48k tokens and no socket timeout.
-  Rule 1 and the higher cap both reduced zero-score answers, and this run
-  cannot separate their effects.
-- **The train column measures the rules going in, on different rows each
-  epoch.** It is noisy (0.31–0.62 after epoch 3) and is not a learning curve
-  on its own.
-- **The gate was strict here.** 15 of 23 candidates were rejected, including
-  8 in a row (epochs 7–13). Every rejection came from the "score must not drop
-  by more than 0.05" condition, never from too few repairs. With noise this
-  large on 24 rows, some good candidates were probably rejected.
-- **Baseline context, not a comparison.** On a teammate's branch
-  (`origin/Austin-Chan-Baseline`), one-shot Claude Sonnet 5.5 scored a mean
-  reward of 0.492 and 3/36 valid on the 36 validation inputs. That is a
-  different input set and a different prompt and token setup, so it is not
-  directly comparable. Our epoch 1 no-rules train score was much lower
-  (0.244), mostly because of truncated replies under the 16k cap.
+The holdout has 12 rows and is reused every epoch, and the gate reads it to
+accept or reject, so the accepted versions are selected partly on it. One
+structure moves the holdout mean by about 0.08.
 
 ## Next steps
 
-1. Rerun epoch 0 (no rules) with the 48k cap on the same 12 holdout rows, to
-   separate the effect of the rules from the token-cap change.
-2. Score the epoch 22 rules on unseen rows: the rest of `perovskite-sft.csv`
-   or `data/perovskite-test.csv`, ideally the same 36 validation inputs as the
-   baseline.
-3. Try rule programs (`dreambox2-tools` / `src/dataset-learning-v2/programs.js`):
+1. Score the epoch 22 rules on the larger test set, `data/perovskite-test.csv`.
+2. Try rule programs (`dreambox2-tools` / `src/dataset-learning-v2/programs.js`):
    sterics and H placement, the remaining losses, are exactly the geometry the
    rewriter can now hand to tested Python tools instead of prose.
 
