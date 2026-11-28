@@ -231,6 +231,19 @@ export async function diagnose({ taxonomyRules, wrongRows, taxonomyHistoryText }
  * @returns {Promise<{reasoning: string, edits: Array<Object>}>}
  */
 export async function rewrite({ taxonomyRules, wrongRows, rootCauses, editBudget, taxonomyHistoryText, showDock = false }) {
+  // A reply that does not parse (or whose every edit is invalid) silently means
+  // "no edits", which stalls the epoch. Ask again, up to 3 attempts in all.
+  let result = { reasoning: '', edits: [] }
+  for (let attempt = 1; attempt <= 3 && result.edits.length === 0 && (wrongRows?.length ?? 0) > 0; attempt++) {
+    result = await rewriteOnce({ taxonomyRules, wrongRows, rootCauses, editBudget, taxonomyHistoryText, showDock })
+    if (result.edits.length === 0) {
+      console.warn(`[rewriter] attempt ${attempt}: no usable edits (${result.rawLength} chars, json ${result.jsonOk ? 'ok' : 'unparseable'})`)
+    }
+  }
+  return { reasoning: result.reasoning, edits: result.edits }
+}
+
+async function rewriteOnce({ taxonomyRules, wrongRows, rootCauses, editBudget, taxonomyHistoryText, showDock }) {
   const allowPrograms = programsEnabled()
   const { parsed } = await runJsonLLM({
     systemPrompt: buildProposerSystemPrompt(showDock, allowPrograms),
@@ -243,7 +256,7 @@ export async function rewrite({ taxonomyRules, wrongRows, rootCauses, editBudget
       showDock,
       programsText: allowPrograms ? buildProgramsText(taxonomyRules) : '',
     }),
-    parse: parseReasoningEdits,
+    parse: (json, raw) => ({ ...parseReasoningEdits(json), rawLength: String(raw ?? '').length, jsonOk: parseJsonObject(json) != null }),
   })
   return parsed
 }
@@ -469,7 +482,13 @@ function safeParseJson(text) {
   try {
     return JSON.parse(candidate)
   } catch {
-    return null
+    // Model-written Python inside JSON strings often carries escapes JSON does
+    // not allow (a regex's \d, \s): double the stray backslash and retry once.
+    try {
+      return JSON.parse(candidate.replace(/\\(["\\/bfnrtu])|\\/g, (m, valid) => (valid ? m : '\\\\')))
+    } catch {
+      return null
+    }
   }
 }
 

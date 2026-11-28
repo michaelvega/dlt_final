@@ -164,3 +164,10 @@ test('student: unknown tool and exhausted budget still end in an answer', py, as
   assert.equal(requests.length, 8)
   assert.equal(out.predictedLabel, '2')
 })
+
+test('repairs: a row that stays at 0 is not a repair', async () => {
+  const { computeRepairsRegressions } = await import('./metrics.js')
+  const row = (score) => ({ score, total: 100 })
+  assert.deepEqual(computeRepairsRegressions([row(0), row(0)], [row(0), row(30)], true), { repairs: 1, regressions: 0 })
+  assert.deepEqual(computeRepairsRegressions([row(50)], [row(60)], true), { repairs: 1, regressions: 0 })
+})

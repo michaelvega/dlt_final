@@ -83,7 +83,8 @@ export function computeRepairsRegressions(prev, curr, openEnded) {
     if (openEnded) {
       const prevScore = continuousScore(prevRow)
       const currScore = continuousScore(currRow)
-      if (prevScore < 1.0 && currScore >= prevScore * 1.2) repairs++
+      // A repair needs a real gain: 0 -> 0 satisfies `>= prev * 1.2` but is no repair.
+      if (prevScore < 1.0 && currScore > prevScore && currScore >= prevScore * 1.2) repairs++
       else if (prevScore > 0 && currScore <= prevScore * 0.8) regressions++
     } else {
       const prevCorrect = prevRow ? prevRow.correct === true : false

@@ -8,6 +8,17 @@
  *   - LLM_TEMPERATURE     (default 0.7; "none" omits it for models that reject it)
  *   - LLM_TIMEOUT_MS      (default 120000; per-request timeout)
  *   - LLM_REASONING_EFFORT (optional low|medium|high; sent as reasoning_effort)
+ *   - LLM_EXTRA_BODY      (optional JSON merged into every request body)
+ *   - LLM_API_STYLE=openai  (api.openai.com: max_completion_tokens instead of
+ *                          max_tokens, and no OpenRouter `reasoning` field)
+ *   - LLM_PRICE_IN_PER_M / LLM_PRICE_CACHED_IN_PER_M / LLM_PRICE_OUT_PER_M
+ *                          (USD per 1M tokens) + DL_BUDGET_USD: track spend from
+ *                          each response's usage in DL_SPEND_FILE and refuse new
+ *                          requests once the budget is reached
+ *   - LLM_EMPTY_REPLY_FALLBACK (optional JSON body overrides; when a reply comes
+ *                          back empty because thinking used up max_tokens, the
+ *                          request is sent once more with these overrides and an
+ *                          instruction to answer now)
  *   - LLM_MAX_TOKENS      (default 100000; lower it for models with a smaller
  *                          max-completion limit, e.g. Gemini Flash-Lite 65535)
  *   - OPENROUTER_API_KEY  (required, from env / .env)
@@ -21,6 +32,7 @@
 // local .env when a developer runs one of the Node scripts. The browser build
 // aliases this module to llm.browser.js and never imports dotenv.
 import 'dotenv/config'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { Agent, setGlobalDispatcher } from 'undici'
 
 // Node's default 5 minute headers/body timeout aborts long non-streaming reasoning
@@ -45,6 +57,44 @@ const DEFAULT_TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS) > 0 ? Number(proce
 // LLM_REASONING_EFFORT (low|medium|high) is forwarded as `reasoning_effort`, which
 // Anthropic's endpoint uses to bound thinking. Unset sends nothing extra.
 const REASONING_EFFORT = process.env.LLM_REASONING_EFFORT || null
+// LLM_EXTRA_BODY: a JSON object merged into every request body, for server
+// specific options such as vLLM's {"chat_template_kwargs":{"enable_thinking":false}}.
+const EXTRA_BODY = process.env.LLM_EXTRA_BODY ? JSON.parse(process.env.LLM_EXTRA_BODY) : null
+// LLM_JSON_EXTRA_BODY: merged into runJsonLLM requests only (the diagnostician,
+// rewriter, meta and program-fixer agents), not the student's answers.
+const JSON_EXTRA_BODY = process.env.LLM_JSON_EXTRA_BODY ? JSON.parse(process.env.LLM_JSON_EXTRA_BODY) : null
+const OPENAI_STYLE = process.env.LLM_API_STYLE === 'openai'
+
+// --- spend tracking / budget ------------------------------------------------
+const PRICE = {
+  input: Number(process.env.LLM_PRICE_IN_PER_M) || 0,
+  cached: Number(process.env.LLM_PRICE_CACHED_IN_PER_M ?? process.env.LLM_PRICE_IN_PER_M) || 0,
+  output: Number(process.env.LLM_PRICE_OUT_PER_M) || 0,
+}
+const BUDGET_USD = Number(process.env.DL_BUDGET_USD) > 0 ? Number(process.env.DL_BUDGET_USD) : null
+const SPEND_FILE = process.env.DL_SPEND_FILE || null
+const spend = { usd: 0, calls: 0, inputTokens: 0, cachedTokens: 0, outputTokens: 0 }
+if (SPEND_FILE && existsSync(SPEND_FILE)) Object.assign(spend, JSON.parse(readFileSync(SPEND_FILE, 'utf8')))
+
+/** Spend so far (USD and tokens), including earlier runs recorded in DL_SPEND_FILE. */
+export function getSpend() {
+  return { ...spend }
+}
+
+function recordUsage(usage) {
+  if (!usage) return
+  const input = usage.prompt_tokens ?? 0
+  const cached = usage.prompt_tokens_details?.cached_tokens ?? 0
+  const output = usage.completion_tokens ?? 0
+  spend.calls++
+  spend.inputTokens += input
+  spend.cachedTokens += cached
+  spend.outputTokens += output
+  spend.usd += ((input - cached) * PRICE.input + cached * PRICE.cached + output * PRICE.output) / 1e6
+  if (SPEND_FILE) writeFileSync(SPEND_FILE, JSON.stringify(spend, null, 2))
+}
+
+const EMPTY_REPLY_FALLBACK = process.env.LLM_EMPTY_REPLY_FALLBACK ? JSON.parse(process.env.LLM_EMPTY_REPLY_FALLBACK) : null
 const MAX_RETRIES = 5
 const RETRY_BASE_DELAY_MS = 5000
 
@@ -135,6 +185,10 @@ export async function chatCompletion(messages, config) {
   const timeoutMs = config?.timeoutMs ?? DEFAULT_TIMEOUT_MS
   const maxRetries = config?.maxRetries ?? MAX_RETRIES
 
+  if (BUDGET_USD != null && spend.usd >= BUDGET_USD) {
+    throw new Error(`budget reached: spent $${spend.usd.toFixed(2)} of $${BUDGET_USD} (DL_BUDGET_USD)`)
+  }
+
   const url = `${resolveBaseUrl()}/chat/completions`
   const headers = {
     'Content-Type': 'application/json',
@@ -153,13 +207,23 @@ export async function chatCompletion(messages, config) {
         model,
         messages,
         stream: false,
-        max_tokens: maxTokens,
+        ...(OPENAI_STYLE ? { max_completion_tokens: maxTokens } : { max_tokens: maxTokens }),
         ...(temperature == null ? {} : { temperature }),
-        reasoning: { enabled: false },
+        ...(OPENAI_STYLE ? {} : { reasoning: { enabled: false } }),
         ...(REASONING_EFFORT ? { reasoning_effort: REASONING_EFFORT } : {}),
+        ...(EXTRA_BODY ?? {}),
+        ...(config?.extraBody ?? {}),
       }
 
       const res = await httpPostJson(url, payload, headers, timeoutMs)
+
+      // A provider content filter refusing this one prompt (OpenAI's 400
+      // invalid_prompt, a false positive on chemistry text) is a failed answer
+      // for this row, not a reason to stop the run: return an empty reply.
+      if (res.status === 400 && /"code":\s*"invalid_prompt"/.test(res.body)) {
+        console.warn('[llm] prompt refused by the provider content filter; returning an empty reply')
+        return { content: '', finishReason: 'content_filter', model, provider: DEFAULT_PROVIDER }
+      }
 
       if (res.status < 200 || res.status >= 300) {
         const err = new Error(`LLM returned ${res.status}: ${res.body.slice(0, 500)}`)
@@ -181,6 +245,23 @@ export async function chatCompletion(messages, config) {
       }
 
       const choice = data.choices?.[0]
+      recordUsage(data.usage)
+
+      // Thinking used up max_tokens and no answer was written: ask once more,
+      // with the fallback body (e.g. thinking off), to answer right away.
+      if (EMPTY_REPLY_FALLBACK && !config?.isFallback && !(choice?.message?.content ?? '').trim()) {
+        const reasoning = String(choice?.message?.reasoning ?? choice?.message?.reasoning_content ?? '')
+        const followUp = [
+          ...messages,
+          ...(reasoning ? [{ role: 'assistant', content: `My reasoning so far (cut off):\n${reasoning.slice(-6000)}` }] : []),
+          {
+            role: 'user',
+            content: 'You ran out of thinking budget. Do not think any more: write the final answer now, exactly in the required format.',
+          },
+        ]
+        console.warn('[llm] empty reply (thinking hit max_tokens); asking for the answer directly')
+        return chatCompletion(followUp, { ...config, isFallback: true, extraBody: EMPTY_REPLY_FALLBACK })
+      }
       const usage = data.usage
         ? {
             promptTokens: data.usage.prompt_tokens ?? 0,
@@ -315,6 +396,7 @@ function isParseFailure(val) {
  */
 export async function runJsonLLM({ systemPrompt, userContent, parse, timeoutMs, maxRetries }) {
   const config = {}
+  if (JSON_EXTRA_BODY) config.extraBody = JSON_EXTRA_BODY
   if (timeoutMs !== undefined) config.timeoutMs = timeoutMs
   if (maxRetries !== undefined) config.maxRetries = maxRetries
 
