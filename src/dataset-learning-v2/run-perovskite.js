@@ -18,6 +18,10 @@
  *   DL_DB_PATH       sqlite file (default ./perovskite-rsi.db, wiped on a fresh run)
  *   DL_PYTHON        python with rdkit/pymatgen/ase (default ./.venv/bin/python)
  *   DL_CHECKER_WORKERS  python checker processes (default 4)
+ *   DL_PROGRAMS=0   no rule programs (plain dreambox2 behaviour)
+ *   DL_PROGRAM_ATTEMPTS  test runs per new program before it is dropped (default 4)
+ *   DL_STUDENT_MAX_TOOL_CALLS  tool calls per row (default 6)
+ *   DL_PROGRAM_TIMEOUT_MS  per program run (default 60000)
  *   LLM_REASONING_EFFORT low|medium|high (default low), LLM_TIMEOUT_MS (default 400000)
  * Flags: --resume   continue an existing run in DL_DB_PATH instead of starting over
  *
@@ -57,6 +61,9 @@ const OUT_DIR = path.dirname(process.env.DL_DB_PATH)
 
 const { DB_PATH, bundledData } = await import('./cli-paths.js')
 const { PEROVSKITE_RUBRIC, closePerovskiteWorkers } = await import('./perovskite-grader.js')
+// Registers the Python program runner: the rewriter may attach tested tools to
+// rules and the student may call them. DL_PROGRAMS=0 turns this off.
+await import('./py-programs.js')
 
 const SYSTEM_PROMPT = [
   'You are an expert in the crystallography of hybrid organic-inorganic perovskites.',
@@ -96,6 +103,7 @@ try {
   const db = await import('./db.js')
   const engine = await import('./engine.js')
 
+  log(`programs=${process.env.DL_PROGRAMS === '0' ? 'off' : 'on'}`)
   log(`model=${process.env.LLM_MODEL ?? '(LLM_MODEL)'} base=${process.env.LLM_BASE_URL ?? '(default)'} rows=${NUM_ROWS || 'all'} epochs=${NUM_EPOCHS} concurrency=${process.env.DL_CONCURRENCY}`)
   log(`db=${DB_PATH}`)
 
@@ -149,7 +157,9 @@ try {
   const accepted = db.getLatestAcceptedVersion(PROJECT_ID)
   log('=== FINAL ===')
   log(`accepted taxonomy: epoch ${accepted?.epoch ?? 0}, ${accepted?.rules_json?.length ?? 0} rule(s)`)
-  for (const r of accepted?.rules_json ?? []) console.log(`  ${r.rule_id}. ${r.text}`)
+  for (const r of accepted?.rules_json ?? []) {
+    console.log(`  ${r.rule_id}. ${r.text}${r.program ? ` [tool: ${r.program.name}]` : ''}`)
+  }
   writeFileSync(
     path.join(OUT_DIR, 'perovskite-rsi-summary.json'),
     JSON.stringify({ model: process.env.LLM_MODEL, epochs: summaries, rules: accepted?.rules_json ?? [] }, null, 2)

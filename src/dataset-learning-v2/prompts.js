@@ -71,7 +71,9 @@ export function buildStudentUserPrompt(rowText) {
  */
 export function buildTaxonomyText(rules) {
   if (!rules || rules.length === 0) return ''
-  return rules.map((rule) => `${rule.rule_id}. ${rule.text}`).join('\n')
+  return rules
+    .map((rule) => `${rule.rule_id}. ${rule.text}${rule.program ? ` [tool: ${rule.program.name}]` : ''}`)
+    .join('\n')
 }
 
 /**
@@ -299,7 +301,12 @@ export function buildDiagnosisUserContent({ taxonomyText, wrongRowsText, taxonom
  *   signal instead of a sample answer. The full rubric stays hidden.
  * @returns {string}
  */
-export function buildProposerSystemPrompt(showDock = false) {
+export function buildProposerSystemPrompt(showDock = false, allowPrograms = false) {
+  const base = buildProposerSystemPromptText(showDock)
+  return allowPrograms ? base + '\n\n' + buildProgramsInstruction() : base
+}
+
+function buildProposerSystemPromptText(showDock) {
   if (!showDock) {
     return `You are a taxonomy analyst who writes GENERALIZABLE INDUCTIVE RULES.
 
@@ -360,13 +367,20 @@ Return ONLY a JSON object in exactly this shape, no preamble and no markdown fen
  *   entries; the closing instruction forbids quoting rubric/row text.
  * @returns {string}
  */
-export function buildProposerUserContent({ taxonomyText, wrongRowsText, rootCausesText, editBudget, taxonomyHistoryText, showDock = false }) {
+export function buildProposerUserContent({ taxonomyText, wrongRowsText, rootCausesText, editBudget, taxonomyHistoryText, showDock = false, programsText = '' }) {
   const budget = Number(editBudget) || 3
   const parts = []
 
   parts.push('<taxonomy>')
   parts.push(taxonomyText || '(empty taxonomy)')
   parts.push('</taxonomy>')
+
+  if (programsText) {
+    parts.push('')
+    parts.push('<programs>')
+    parts.push(programsText)
+    parts.push('</programs>')
+  }
 
   if (taxonomyHistoryText) {
     parts.push('')
@@ -644,4 +658,121 @@ function formatJson(value, fallback) {
     }
   }
   return JSON.stringify(value, null, 2)
+}
+
+// ---------------------------------------------------------------------------
+// Rule programs (Python tools for the student) — see programs.js
+// ---------------------------------------------------------------------------
+
+/**
+ * The rewriter's instructions for attaching a Python program to a rule.
+ * Appended to the proposer system prompt only when programs are enabled.
+ * @returns {string}
+ */
+export function buildProgramsInstruction() {
+  return `PROGRAMS (optional). Any append, edit or combine may also attach a Python program that the student can run as a TOOL while answering. Attach one when the failures come from work that code does exactly and a model does badly by hand: coordinates and geometry, distances and clash checks, counting atoms or charges, unit conversions, validating or repairing a draft answer. Add the field to the edit:
+"program":{"name":"<snake_case_name>","description":"<what it does, the keys and types of its args dict, and what it returns>","code":"<python source>","tests":"<python source>"}
+
+Requirements:
+- code must define main(args: dict) and return a str or a JSON-serializable value. Available: the Python 3 standard library, numpy, rdkit, pymatgen and ase. No network, no file access outside the working directory, 60 s per run.
+- tests is Python run after code in the same namespace: assert statements that call main(...) on realistic inputs (like the rows you see) and prove it does what the description says. The tests are FIXED: if they fail, only the code is repaired until they pass, so test the intended behaviour, not trivia.
+- The program must be general. Never hard-code a row's answer or special-case a specific input.
+- The rule text says WHEN the student should call the tool and what to do with its output.
+- To remove a tool from a rule, edit the rule with "program": null. An edit without "program" keeps the rule's existing program.
+- At most one program per edit. Existing programs are listed in <programs>; give a new one a name not already used.`
+}
+
+/**
+ * Existing programs, for the rewriter (code and tests, clipped).
+ * @param {Array<{rule_id: number, program?: object}>} rules
+ * @returns {string} '' when no rule has a program
+ */
+export function buildProgramsText(rules) {
+  const withPrograms = (rules ?? []).filter((rule) => rule.program)
+  if (withPrograms.length === 0) return ''
+  return withPrograms
+    .map((rule) => {
+      const p = rule.program
+      return [
+        `[tool ${p.name} — rule ${rule.rule_id}]`,
+        `description: ${p.description}`,
+        'code:',
+        truncatePromptText(p.code, 4000),
+        'tests:',
+        truncatePromptText(p.tests, 2000),
+      ].join('\n')
+    })
+    .join('\n\n')
+}
+
+/**
+ * The student's tool list and calling protocol.
+ * @param {Array<{rule_id: number, program: object}>} toolRules
+ * @param {number} maxCalls
+ * @returns {string}
+ */
+export function buildStudentToolsText(toolRules, maxCalls) {
+  const lines = toolRules.map((rule) => `- ${rule.program.name} (rule ${rule.rule_id}): ${rule.program.description}`)
+  return [
+    'Tools you can run (tested Python programs, each belonging to the rule shown):',
+    ...lines,
+    '',
+    `To run a tool, reply with ONLY {"tool_call":{"name":"<tool name>","args":{...}}}. The tool's output comes back in the next message. You may run tools up to ${maxCalls} times in total. When you are done, reply with the final answer in the required JSON format and no "tool_call".`,
+  ].join('\n')
+}
+
+/**
+ * The message carrying a tool's result back to the student.
+ * @param {string} name
+ * @param {{ok: boolean, output?: string, error?: string, stdout?: string}} result
+ * @param {number} callsLeft
+ * @returns {string}
+ */
+export function buildToolResultText(name, result, callsLeft) {
+  const body = result.ok ? String(result.output ?? '') : `ERROR:\n${result.error ?? 'unknown error'}`
+  const printed = result.stdout ? `\n<printed>\n${result.stdout}\n</printed>` : ''
+  const tail =
+    callsLeft > 0
+      ? `${callsLeft} tool call(s) left. Call another tool, or give the final answer.`
+      : 'No tool calls left. Give the final answer now in the required JSON format.'
+  return `<tool-result name="${name}">\n${body}${printed}\n</tool-result>\n${tail}`
+}
+
+/**
+ * @returns {string}
+ */
+export function buildProgramFixerSystemPrompt() {
+  return `You repair a Python program so that its tests pass.
+
+You are given the program's description (its intended behaviour), its code, its tests, and the output of the failed test run. The tests are fixed and state the intent: change ONLY the code. Keep main(args: dict) as the entry point. Fix the root cause rather than special-casing the test inputs: the program will be run on many other inputs. Available: the Python 3 standard library, numpy, rdkit, pymatgen and ase; no network.
+
+Return ONLY a JSON object, no preamble and no markdown fences:
+{"reasoning":"<what was wrong>","code":"<the complete corrected program>"}`
+}
+
+/**
+ * @param {{program: {name: string, description: string, code: string, tests: string}, error: string}} args
+ * @returns {string}
+ */
+export function buildProgramFixerUserContent({ program, error }) {
+  return [
+    `<name>${program.name}</name>`,
+    '<description>',
+    program.description,
+    '</description>',
+    '',
+    '<code>',
+    program.code,
+    '</code>',
+    '',
+    '<tests>',
+    program.tests,
+    '</tests>',
+    '',
+    '<failed-test-run>',
+    truncatePromptText(error, 6000),
+    '</failed-test-run>',
+    '',
+    'Return ONLY {"reasoning":"...","code":"..."}.',
+  ].join('\n')
 }

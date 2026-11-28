@@ -41,8 +41,9 @@ import {
   evaluateGate,
 } from './metrics.js'
 import { renderTemplate, buildOutputFormatText, buildTaxonomyHistoryText } from './prompts.js'
-import { runStudent, gradeStudent, diagnose, rewrite, runMeta } from './agents.js'
+import { runStudent, gradeStudent, diagnose, rewrite, runMeta, fixProgram } from './agents.js'
 import { gradeWithCode } from './code-grader.js'
+import { developProgram } from './programs.js'
 
 // Concurrency for the per-row LLM fan-out. Default 15; override with
 // DL_CONCURRENCY for a slower, gentler run on a rate-limited shared pool.
@@ -220,7 +221,7 @@ function dedupeEdits(edits) {
   for (const edit of edits ?? []) {
     if (!edit || typeof edit !== 'object') continue
     let key
-    if (edit.op === 'append') key = `append|${edit.text}`
+    if (edit.op === 'append') key = `append|${edit.text}|${edit.program?.name ?? ''}`
     else if (edit.op === 'edit') key = `edit|${edit.rule_id}|${edit.text}`
     else if (edit.op === 'combine') key = `combine|${(edit.rule_ids ?? []).join(',')}|${edit.text}`
     else if (edit.op === 'delete') key = `delete|${edit.rule_id}`
@@ -244,31 +245,73 @@ function dedupeEdits(edits) {
  * @returns {Array<{rule_id: number, text: string}>}
  */
 function applyEdits(rules, edits, nextRuleId) {
-  let working = rules.map((rule) => ({ rule_id: rule.rule_id, text: rule.text }))
+  let working = rules.map(copyRule)
   let nextId = nextRuleId
+  // A tool name may belong to only one rule; an edit that would reuse another
+  // rule's tool name is skipped.
+  const nameTaken = (name, exceptIds) =>
+    working.some((rule) => rule.program?.name === name && !exceptIds.includes(rule.rule_id))
 
   for (const edit of edits) {
     if (edit.op === 'append') {
       if (typeof edit.text !== 'string' || edit.text.trim() === '') continue
-      working.push({ rule_id: nextId++, text: edit.text })
+      if (edit.program && nameTaken(edit.program.name, [])) continue
+      working.push(copyRule({ rule_id: nextId++, text: edit.text, program: edit.program }))
     } else if (edit.op === 'edit') {
       const target = working.find((rule) => rule.rule_id === edit.rule_id)
       if (!target) continue
       if (typeof edit.text !== 'string' || edit.text.trim() === '') continue
+      if (edit.program && nameTaken(edit.program.name, [target.rule_id])) continue
       target.text = edit.text
+      if (edit.program === null) delete target.program
+      else if (edit.program) target.program = { ...edit.program }
     } else if (edit.op === 'combine') {
       const ids = Array.isArray(edit.rule_ids) ? edit.rule_ids : []
       const present = ids.filter((id) => working.some((rule) => rule.rule_id === id))
       if (present.length === 0) continue
       if (typeof edit.text !== 'string' || edit.text.trim() === '') continue
+      if (edit.program && nameTaken(edit.program.name, present)) continue
+      // Without a new program the merged rule keeps the first merged rule's tool.
+      const program = edit.program ?? working.find((rule) => present.includes(rule.rule_id) && rule.program)?.program
       working = working.filter((rule) => !present.includes(rule.rule_id))
-      working.push({ rule_id: nextId++, text: edit.text })
+      working.push(copyRule({ rule_id: nextId++, text: edit.text, program }))
     } else if (edit.op === 'delete') {
       working = working.filter((rule) => rule.rule_id !== edit.rule_id)
     }
   }
 
   return working
+}
+
+/** Copy a rule, keeping its program only when it has one. */
+function copyRule(rule) {
+  const out = { rule_id: rule.rule_id, text: rule.text }
+  if (rule.program) out.program = { ...rule.program }
+  return out
+}
+
+/**
+ * Test every program the rewriter attached, repairing the code until its tests
+ * pass. An edit whose program never passes is dropped: its rule would point
+ * the student at a broken tool.
+ */
+async function developEditPrograms(projectId, epoch, edits) {
+  const developed = await mapConcurrent(edits, CONCURRENCY, async (edit) => {
+    if (!edit.program) return edit
+    const result = await developProgram(edit.program, fixProgram)
+    if (result.passed) {
+      appendLog(projectId, epoch, `program ${edit.program.name}: tests passed after ${result.attempts} run(s)`)
+      return { ...edit, program: result.program }
+    }
+    const lastLine = result.lastError.trim().split('\n').pop() ?? ''
+    appendLog(
+      projectId,
+      epoch,
+      `program ${edit.program.name}: dropped, tests still failing after ${result.attempts} run(s) (${lastLine.slice(0, 200)})`
+    )
+    return null
+  })
+  return developed.filter(Boolean)
 }
 
 /**
@@ -516,9 +559,7 @@ export async function runEpoch(projectId, epoch, opts = {}) {
   const outputFormatText = buildOutputFormatText(project.output_format)
 
   const baseline = getLatestAcceptedVersion(projectId)
-  const baselineRules = baseline
-    ? baseline.rules_json.map((rule) => ({ rule_id: rule.rule_id, text: rule.text }))
-    : []
+  const baselineRules = baseline ? baseline.rules_json.map(copyRule) : []
   const baselineVersionId = baseline?.id ?? null
   const baselineEpoch = baseline?.epoch ?? 0
 
@@ -558,6 +599,7 @@ export async function runEpoch(projectId, epoch, opts = {}) {
     })
 
     return {
+      toolCalls: student.toolCalls?.length ?? 0,
       row_id: rowId,
       problem: rowText,
       studentAnswer: student.answer,
@@ -618,12 +660,13 @@ export async function runEpoch(projectId, epoch, opts = {}) {
       taxonomyHistoryText,
       showDock,
     })
-    rewriterEdits = rewritten?.edits ?? []
+    rewriterEdits = await developEditPrograms(projectId, epoch, rewritten?.edits ?? [])
   }
   appendLog(
     projectId,
     epoch,
-    `train: ${trainIds.length} row(s), ${wrongRows.length} wrong, ${rewriterEdits.length} rewriter edit(s)`
+    `train: ${trainIds.length} row(s), ${wrongRows.length} wrong, ${rewriterEdits.length} rewriter edit(s)` +
+      (rows.some((row) => row.toolCalls > 0) ? `, ${rows.reduce((n, row) => n + row.toolCalls, 0)} student tool call(s)` : '')
   )
 
   // 5. Meta reads the round this epoch is gated against: its shrinkage-only
@@ -641,7 +684,8 @@ export async function runEpoch(projectId, epoch, opts = {}) {
     holdoutMetrics: priorMetrics,
     attempt: metaAttempt,
   })
-  const metaEdits = dedupeEdits(meta?.edits ?? [])
+  // Meta never attaches programs (only the rewriter's are developed and tested).
+  const metaEdits = dedupeEdits((meta?.edits ?? []).filter((edit) => !edit.program))
 
   // 6. Candidate = baseline + (rewriter edits ++ meta edits). New rules are
   // numbered above every id in play, so an existing rule keeps its id forever

@@ -23,17 +23,28 @@ import {
   buildOutputFormatText,
   buildOverseerSystemPrompt,
   buildOverseerUserContent,
+  buildProgramFixerSystemPrompt,
+  buildProgramFixerUserContent,
+  buildProgramsText,
   buildProposerSystemPrompt,
   buildProposerUserContent,
   buildRootCausesText,
   buildRubricGraderSystemPrompt,
   buildRubricGraderUserContent,
   buildStudentSystemPrompt,
+  buildStudentToolsText,
   buildStudentUserPrompt,
   buildTaxonomyText,
+  buildToolResultText,
   buildWrongRowsText,
   renderTemplate,
 } from './prompts.js'
+import { callProgram, normalizeProgram, programsEnabled } from './programs.js'
+
+// Tool calls a student may make on one row before it must answer.
+const MAX_TOOL_CALLS = Number(globalThis.process?.env?.DL_STUDENT_MAX_TOOL_CALLS) > 0
+  ? Number(globalThis.process.env.DL_STUDENT_MAX_TOOL_CALLS)
+  : 6
 
 export const VALID_OPS = new Set(['append', 'edit', 'combine', 'delete'])
 
@@ -89,17 +100,42 @@ export async function runStudent({ renderedBasePrompt, taxonomyRules, outputForm
     ? (rowText ?? '').replaceAll('{{taxonomy}}', taxonomyText || '(no rules yet)')
     : rowText
 
-  const systemPrompt = buildStudentSystemPrompt({
+  let systemPrompt = buildStudentSystemPrompt({
     basePrompt,
     taxonomyText: hasTaxonomy ? '' : taxonomyText,
     outputFormatText: buildOutputFormatText(outputFormat),
     citationInstruction: buildCitationInstruction(),
   })
 
-  const { response } = await guardedChatCompletion([
-    { role: 'system', content: systemPrompt },
-    buildStudentUserPrompt(userContent),
-  ])
+  // Rules with a tested program are offered as tools. With none, this is the
+  // original single call.
+  const toolRules = programsEnabled() ? (taxonomyRules ?? []).filter((rule) => rule.program) : []
+  if (toolRules.length > 0) systemPrompt += '\n\n' + buildStudentToolsText(toolRules, MAX_TOOL_CALLS)
+
+  const messages = [{ role: 'system', content: systemPrompt }, buildStudentUserPrompt(userContent)]
+  const toolCalls = []
+  let { response } = await guardedChatCompletion(messages)
+  while (toolRules.length > 0) {
+    const call = parseJsonObject(response?.content ?? '')?.tool_call
+    if (!call || typeof call !== 'object') break
+    messages.push({ role: 'assistant', content: response?.content ?? '' })
+    const name = typeof call.name === 'string' ? call.name : ''
+    const rule = toolRules.find((r) => r.program.name === name)
+    let result
+    if (toolCalls.length >= MAX_TOOL_CALLS) {
+      result = { ok: false, error: 'tool budget used up' }
+    } else if (!rule) {
+      result = { ok: false, error: `no tool named "${name}". Tools: ${toolRules.map((r) => r.program.name).join(', ')}` }
+    } else {
+      result = await callProgram(rule.program, call.args && typeof call.args === 'object' ? call.args : {})
+    }
+    if (toolCalls.length < MAX_TOOL_CALLS) toolCalls.push({ name, ruleId: rule?.rule_id ?? null, ok: result.ok })
+    const callsLeft = MAX_TOOL_CALLS - toolCalls.length
+    messages.push({ role: 'user', content: buildToolResultText(name, result, callsLeft) })
+    const wasOverBudget = result.error === 'tool budget used up'
+    ;({ response } = await guardedChatCompletion(messages))
+    if (wasOverBudget) break // one forced final answer; a further tool_call is graded as is
+  }
 
   const answer = response?.content ?? ''
   const parsed = parseJsonObject(answer)
@@ -110,10 +146,17 @@ export async function runStudent({ renderedBasePrompt, taxonomyRules, outputForm
     predictedLabel = String(parsed[labelKey])
   }
 
+  // A tool the student actually ran counts as a citation of its rule.
+  const citedRuleIds = toRuleIds(parsed?.cited_rules)
+  for (const call of toolCalls) {
+    if (call.ok && call.ruleId != null && !citedRuleIds.includes(call.ruleId)) citedRuleIds.push(call.ruleId)
+  }
+
   return {
     answer,
-    citedRuleIds: toRuleIds(parsed?.cited_rules),
+    citedRuleIds,
     predictedLabel,
+    toolCalls,
   }
 }
 
@@ -188,8 +231,9 @@ export async function diagnose({ taxonomyRules, wrongRows, taxonomyHistoryText }
  * @returns {Promise<{reasoning: string, edits: Array<Object>}>}
  */
 export async function rewrite({ taxonomyRules, wrongRows, rootCauses, editBudget, taxonomyHistoryText, showDock = false }) {
+  const allowPrograms = programsEnabled()
   const { parsed } = await runJsonLLM({
-    systemPrompt: buildProposerSystemPrompt(showDock),
+    systemPrompt: buildProposerSystemPrompt(showDock, allowPrograms),
     userContent: buildProposerUserContent({
       taxonomyText: buildTaxonomyText(taxonomyRules),
       wrongRowsText: buildWrongRowsText(wrongRows),
@@ -197,10 +241,33 @@ export async function rewrite({ taxonomyRules, wrongRows, rootCauses, editBudget
       editBudget,
       taxonomyHistoryText,
       showDock,
+      programsText: allowPrograms ? buildProgramsText(taxonomyRules) : '',
     }),
     parse: parseReasoningEdits,
   })
   return parsed
+}
+
+/**
+ * Repair a rule program's code after a failed test run (tests stay fixed).
+ * @param {{program: object, error: string}} args
+ * @returns {Promise<{reasoning: string, code: string}|null>} null when unparseable
+ */
+export async function fixProgram({ program, error }) {
+  try {
+    const { parsed } = await runJsonLLM({
+      systemPrompt: buildProgramFixerSystemPrompt(),
+      userContent: buildProgramFixerUserContent({ program, error }),
+      parse: (json) => {
+        const obj = parseJsonObject(json)
+        return { reasoning: firstString(obj?.reasoning), code: typeof obj?.code === 'string' ? obj.code : '' }
+      },
+    })
+    return parsed.code ? parsed : null
+  } catch (err) {
+    if (/parse failed/.test(err?.message ?? '')) return null
+    throw err
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -264,17 +331,29 @@ function normalizeEdit(entry) {
 
   if (typeof entry.text !== 'string' || entry.text.trim() === '') return null
 
-  if (entry.op === 'append') return { op: 'append', text: entry.text }
+  // Optional rule program: an object attaches one, null (edit only) removes
+  // one, absent leaves it alone. A program that fails validation drops the
+  // whole edit, since its text likely tells the student to call the tool.
+  let program
+  if (entry.program === null && entry.op === 'edit') {
+    program = null
+  } else if (entry.program != null) {
+    program = normalizeProgram(entry.program)
+    if (!program) return null
+  }
+  const withProgram = (edit) => (program === undefined ? edit : { ...edit, program })
+
+  if (entry.op === 'append') return withProgram({ op: 'append', text: entry.text })
 
   if (entry.op === 'edit') {
     const ruleId = toRuleId(entry.rule_id)
     if (ruleId === null) return null
-    return { op: 'edit', rule_id: ruleId, text: entry.text }
+    return withProgram({ op: 'edit', rule_id: ruleId, text: entry.text })
   }
 
   const ruleIds = toRuleIds(entry.rule_ids)
   if (ruleIds.length === 0) return null
-  return { op: 'combine', rule_ids: ruleIds, text: entry.text }
+  return withProgram({ op: 'combine', rule_ids: ruleIds, text: entry.text })
 }
 
 // ---------------------------------------------------------------------------

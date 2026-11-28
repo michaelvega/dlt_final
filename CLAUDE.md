@@ -65,6 +65,23 @@ single page with no router and no sidebar.
 - Sample datasets live in `data/`; the build copies them automatically. Do not
   add a second copy under `web/public/`.
 
+## Rule programs (Python tools for the student)
+
+- A taxonomy rule may carry `program: {name, description, code, tests}` (stored
+  inside `rules_json`; no schema change). The rewriter attaches one to an
+  append/edit/combine; `programs.js#developProgram` runs the tests and the
+  `fixProgram` agent repairs the code (tests are never changed) until they pass,
+  up to `DL_PROGRAM_ATTEMPTS` runs; a program that never passes drops its edit.
+- The student sees rules with programs as tools and calls them with
+  `{"tool_call":{"name","args"}}` (text protocol, up to
+  `DL_STUDENT_MAX_TOOL_CALLS`). A tool it runs counts as citing its rule.
+- `programs.js` is environment agnostic (a runner registry). `py-programs.js`
+  (Node only) registers the runner: `py/program_harness.py` in a fresh temp dir
+  under macOS `sandbox-exec` (no network, no writes outside the temp dir).
+  No runner (browser) or `DL_PROGRAMS=0` = plain dreambox2 behaviour.
+- The meta agent cannot attach programs. Gate, sampling and restarts are
+  unchanged from dreambox2.
+
 ## Code rubric mode and `sft_data/`
 
 - `rubric_mode = 'code'` is graded by a registered program, not an LLM
