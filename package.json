@@ -1,7 +1,7 @@
 {
   "name": "procept-foundry-demo",
   "version": "1.0.0",
-  "description": "Static Dataset Learning demo \u2014 the dataset-learning-v2 APO loop running entirely in the browser",
+  "description": "Static Dataset Learning demo — the dataset-learning-v2 APO loop running entirely in the browser",
   "type": "module",
   "private": true,
   "engines": {
@@ -20,6 +20,7 @@
     "perovskite": "node src/dataset-learning-v2/run-perovskite.js"
   },
   "dependencies": {
-    "dotenv": "^17.4.2"
+    "dotenv": "^17.4.2",
+    "undici": "^8.12.4"
   }
 }

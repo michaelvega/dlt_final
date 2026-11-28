@@ -21,6 +21,11 @@
 // local .env when a developer runs one of the Node scripts. The browser build
 // aliases this module to llm.browser.js and never imports dotenv.
 import 'dotenv/config'
+import { Agent, setGlobalDispatcher } from 'undici'
+
+// Node's default 5 minute headers/body timeout aborts long non-streaming reasoning
+// calls; let LLM_TIMEOUT_MS (via AbortSignal below) be the only limit.
+setGlobalDispatcher(new Agent({ headersTimeout: 0, bodyTimeout: 0 }))
 
 const DEFAULT_BASE_URL = 'https://openrouter.ai/api/v1'
 const DEFAULT_MODEL = 'qwen/qwen3.8-flash'
