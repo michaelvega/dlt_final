@@ -1,0 +1,829 @@
+epoch,split,file,id,smiles,B,X,reward,valid,note
+1,holdout,,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,epoch1/training/236-SnI.vasp,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.461,0,
+1,training,,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+1,holdout,,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+1,holdout,epoch1/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.0,0,
+1,holdout,epoch1/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.465,0,
+1,training,epoch1/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.444,0,
+1,training,,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,,train-641-PbI,[NH3+]CCc1cc(Br)cc(Br)c1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,epoch1/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.305,0,
+1,training,epoch1/training/1-PbI.vasp,train-1-PbI,CCCC[NH3+],Pb,I,1.0,1,
+1,training,,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,epoch1/training/70-PbBr.vasp,validation-70-PbBr,C#CCC[NH3+],Pb,Br,0.45,0,
+1,holdout,,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,,validation-557-PbI,COc1cccc2c(OCCCCCC[NH3+])cccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,epoch1/training/88-PbBr.vasp,train-88-PbBr,[NH3+]C1CCC1,Pb,Br,0.443,0,
+1,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,epoch1/training/617-PbI.vasp,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.458,0,
+1,training,epoch1/training/435-PbI.vasp,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.45,0,
+1,holdout,epoch1/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.991,1,
+1,holdout,epoch1/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.45,0,
+1,holdout,epoch1/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.466,0,
+1,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+1,holdout,,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,epoch1/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.462,0,
+1,training,,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+1,holdout,epoch1/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.465,0,
+1,training,,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,epoch1/training/807-PbBr.vasp,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.932,1,
+1,training,,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+1,training,epoch1/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.463,0,
+2,holdout,,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,epoch2/training/45-PbBr.vasp,train-45-PbBr,[NH3+]CCCCCCCCCC[NH3+],Pb,Br,0.466,0,
+2,training,epoch2/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.961,1,
+2,training,epoch2/training/483-CuCl.vasp,train-483-CuCl,[NH3+]CC[NH3+],Cu,Cl,0.449,0,
+2,training,,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+2,holdout,epoch2/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.461,0,
+2,holdout,epoch2/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.277,0,
+2,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,,train-158-PbI,[NH3+]CCOc1ccc2c3cccc4cccc(c5cccc1c52)c43,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+2,holdout,epoch2/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.456,0,
+2,training,epoch2/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.458,0,
+2,training,,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,epoch2/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.458,0,
+2,training,epoch2/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.469,0,
+2,holdout,epoch2/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.443,0,
+2,training,,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,,train-797-PbBr,[NH3+][C@@H]1CCCC[C@H]1[NH3+],Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,,validation-557-PbI,COc1cccc2c(OCCCCCC[NH3+])cccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,epoch2/training/88-PbBr.vasp,train-88-PbBr,[NH3+]C1CCC1,Pb,Br,0.466,0,
+2,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,epoch2/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.471,0,
+2,training,,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+2,holdout,epoch2/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.451,0,
+2,holdout,,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+2,holdout,epoch2/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.453,0,
+2,training,,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+2,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+2,holdout,epoch2/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.263,0,
+2,training,,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+2,holdout,epoch2/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.473,0,
+2,training,,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+2,training,epoch2/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.938,1,
+3,holdout,epoch3/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.482,0,
+3,training,epoch3/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.45,0,
+3,training,,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+3,holdout,epoch3/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.478,0,
+3,holdout,epoch3/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.431,0,
+3,training,epoch3/training/600-PbCl.vasp,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.949,1,
+3,holdout,epoch3/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.401,0,
+3,training,epoch3/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.465,0,
+3,training,,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,,train-641-PbI,[NH3+]CCc1cc(Br)cc(Br)c1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,epoch3/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.854,1,
+3,training,epoch3/training/70-PbBr.vasp,validation-70-PbBr,C#CCC[NH3+],Pb,Br,0.456,0,
+3,training,epoch3/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.465,0,
+3,training,,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+3,holdout,epoch3/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.241,0,
+3,training,,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,,train-797-PbBr,[NH3+][C@@H]1CCCC[C@H]1[NH3+],Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+3,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,,train-131-SnI,[NH3+]Cc1ccccc1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,epoch3/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.391,0,
+3,training,epoch3/training/435-PbI.vasp,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.474,0,
+3,training,,train-245-SnI,Cc1ccsc1-c1ccc(-c2sc(-c3ccc(CC[NH3+])s3)cc2C)s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+3,holdout,epoch3/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.408,0,
+3,holdout,epoch3/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.419,0,
+3,holdout,epoch3/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.455,0,
+3,training,,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+3,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,epoch3/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.46,0,
+3,holdout,epoch3/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.248,0,
+3,holdout,epoch3/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.956,1,
+3,training,,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+3,training,,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+4,holdout,epoch4/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.996,1,
+4,training,epoch4/training/236-SnI.vasp,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.444,0,
+4,training,epoch4/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.953,1,
+4,holdout,epoch4/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.468,0,
+4,holdout,epoch4/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.451,0,
+4,holdout,epoch4/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.959,1,
+4,training,epoch4/training/25-PbI.vasp,train-25-PbI,CCCCCCCC[NH3+],Pb,I,0.451,0,
+4,training,epoch4/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.442,0,
+4,training,epoch4/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.885,1,
+4,training,epoch4/training/565-SnI.vasp,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.242,0,
+4,training,epoch4/training/544-CuCl.vasp,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.231,0,
+4,training,epoch4/training/555-PbI.vasp,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.253,0,
+4,training,epoch4/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.419,0,
+4,training,epoch4/training/172-PbI.vasp,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.422,0,
+4,training,epoch4/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.219,0,
+4,training,epoch4/training/70-PbBr.vasp,validation-70-PbBr,C#CCC[NH3+],Pb,Br,0.939,1,
+4,training,epoch4/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.46,0,
+4,holdout,epoch4/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.832,1,
+4,training,epoch4/training/797-PbBr.vasp,train-797-PbBr,[NH3+][C@@H]1CCCC[C@H]1[NH3+],Pb,Br,0.442,0,
+4,training,epoch4/training/775-PbI.vasp,train-775-PbI,C[C@H]([NH3+])c1ccc(Br)cc1,Pb,I,0.258,0,
+4,training,epoch4/training/88-PbBr.vasp,train-88-PbBr,[NH3+]C1CCC1,Pb,Br,0.436,0,
+4,holdout,epoch4/holdout/449-PbCl.vasp,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.448,0,
+4,training,epoch4/training/39-PbI.vasp,train-39-PbI,[NH3+]CCCCCCCC[NH3+],Pb,I,0.437,0,
+4,training,epoch4/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.262,0,
+4,training,epoch4/training/617-PbI.vasp,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.245,0,
+4,training,epoch4/training/435-PbI.vasp,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.398,0,
+4,holdout,epoch4/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.174,0,
+4,holdout,epoch4/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.234,0,
+4,holdout,epoch4/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.477,0,
+4,training,epoch4/training/609-PbBr.vasp,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.294,0,
+4,holdout,epoch4/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.443,0,
+4,holdout,epoch4/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.96,1,
+4,training,epoch4/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.06,0,
+4,holdout,epoch4/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.923,1,
+4,training,epoch4/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.233,0,
+4,training,epoch4/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.421,0,
+5,holdout,epoch5/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.48,0,
+5,training,epoch5/training/45-PbBr.vasp,train-45-PbBr,[NH3+]CCCCCCCCCC[NH3+],Pb,Br,0.971,1,
+5,training,epoch5/training/236-SnI.vasp,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.447,0,
+5,training,epoch5/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.938,1,
+5,training,epoch5/training/483-CuCl.vasp,train-483-CuCl,[NH3+]CC[NH3+],Cu,Cl,0.958,1,
+5,training,epoch5/training/675-PbCl.vasp,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.894,1,
+5,holdout,epoch5/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.939,1,
+5,holdout,epoch5/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.927,1,
+5,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+5,training,,train-158-PbI,[NH3+]CCOc1ccc2c3cccc4cccc(c5cccc1c52)c43,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+5,holdout,epoch5/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.937,1,
+5,training,epoch5/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.993,1,
+5,training,,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+5,training,,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+5,training,epoch5/training/95-PbCl.vasp,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.42,0,
+5,training,epoch5/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.95,1,
+5,training,epoch5/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.964,1,
+5,holdout,epoch5/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.426,0,
+5,training,,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+5,holdout,epoch5/holdout/449-PbCl.vasp,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.407,0,
+5,training,epoch5/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.99,1,
+5,training,epoch5/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.918,1,
+5,training,epoch5/training/435-PbI.vasp,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.242,0,
+5,holdout,epoch5/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.944,1,
+5,holdout,epoch5/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.234,0,
+5,holdout,epoch5/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.425,0,
+5,training,epoch5/training/355-CdBr.vasp,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.441,0,
+5,training,epoch5/training/609-PbBr.vasp,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.993,1,
+5,holdout,epoch5/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.258,0,
+5,training,epoch5/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.953,1,
+5,holdout,epoch5/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.229,0,
+5,training,epoch5/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.964,1,
+5,holdout,epoch5/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.946,1,
+5,training,epoch5/training/221-PbI.vasp,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.313,0,
+5,training,epoch5/training/807-PbBr.vasp,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.995,1,
+5,training,epoch5/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.497,0,
+6,holdout,epoch6/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.472,0,
+6,training,epoch6/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.952,1,
+6,training,epoch6/training/675-PbCl.vasp,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.463,0,
+6,holdout,epoch6/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.949,1,
+6,holdout,epoch6/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.454,0,
+6,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+6,holdout,epoch6/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.43,0,
+6,training,epoch6/training/25-PbI.vasp,train-25-PbI,CCCCCCCC[NH3+],Pb,I,0.855,1,
+6,training,epoch6/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.407,0,
+6,training,,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+6,training,,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+6,training,,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+6,training,epoch6/training/172-PbI.vasp,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.431,0,
+6,training,epoch6/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.446,0,
+6,training,,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+6,training,epoch6/training/70-PbBr.vasp,validation-70-PbBr,C#CCC[NH3+],Pb,Br,0.986,1,
+6,training,epoch6/training/330-PbCl.vasp,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.245,0,
+6,holdout,epoch6/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.0,0,
+6,training,epoch6/training/636-PbI.vasp,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.967,1,
+6,training,epoch6/training/797-PbBr.vasp,train-797-PbBr,[NH3+][C@@H]1CCCC[C@H]1[NH3+],Pb,Br,0.474,0,
+6,training,,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+6,holdout,epoch6/holdout/449-PbCl.vasp,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.46,0,
+6,training,epoch6/training/617-PbI.vasp,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.398,0,
+6,training,,train-245-SnI,Cc1ccsc1-c1ccc(-c2sc(-c3ccc(CC[NH3+])s3)cc2C)s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+6,training,epoch6/training/112-PbCl.vasp,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.446,0,
+6,holdout,epoch6/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.86,1,
+6,holdout,epoch6/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.443,0,
+6,holdout,epoch6/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.928,1,
+6,training,epoch6/training/609-PbBr.vasp,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.99,1,
+6,holdout,epoch6/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.457,0,
+6,holdout,epoch6/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.45,0,
+6,training,epoch6/training/153-PbI.vasp,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.791,1,
+6,holdout,epoch6/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.941,1,
+6,training,epoch6/training/221-PbI.vasp,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.424,0,
+6,training,,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+6,training,epoch6/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.45,0,
+7,holdout,epoch7/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.475,0,
+7,training,epoch7/training/236-SnI.vasp,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.432,0,
+7,holdout,epoch7/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.477,0,
+7,holdout,epoch7/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.454,0,
+7,training,,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+7,training,epoch7/training/158-PbI.vasp,train-158-PbI,[NH3+]CCOc1ccc2c3cccc4cccc(c5cccc1c52)c43,Pb,I,0.465,0,
+7,holdout,epoch7/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.944,1,
+7,training,epoch7/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.467,0,
+7,training,,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+7,training,epoch7/training/555-PbI.vasp,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.452,0,
+7,training,epoch7/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.464,0,
+7,training,epoch7/training/172-PbI.vasp,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.468,0,
+7,training,epoch7/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.447,0,
+7,training,epoch7/training/95-PbCl.vasp,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.46,0,
+7,training,epoch7/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.846,1,
+7,training,epoch7/training/70-PbBr.vasp,validation-70-PbBr,C#CCC[NH3+],Pb,Br,0.46,0,
+7,training,epoch7/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.963,1,
+7,holdout,epoch7/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.434,0,
+7,training,epoch7/training/636-PbI.vasp,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.447,0,
+7,training,epoch7/training/797-PbBr.vasp,train-797-PbBr,[NH3+][C@@H]1CCCC[C@H]1[NH3+],Pb,Br,0.986,1,
+7,holdout,epoch7/holdout/449-PbCl.vasp,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.448,0,
+7,training,epoch7/training/39-PbI.vasp,train-39-PbI,[NH3+]CCCCCCCC[NH3+],Pb,I,0.895,1,
+7,training,epoch7/training/617-PbI.vasp,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.451,0,
+7,training,epoch7/training/112-PbCl.vasp,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.254,0,
+7,holdout,epoch7/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.877,1,
+7,holdout,epoch7/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.221,0,
+7,holdout,,train-77-PbI,[NH3+]CCCO,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+7,training,epoch7/training/355-CdBr.vasp,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.409,0,
+7,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+7,holdout,epoch7/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.966,1,
+7,training,epoch7/training/153-PbI.vasp,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.451,0,
+7,holdout,epoch7/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.915,1,
+7,training,epoch7/training/807-PbBr.vasp,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.921,1,
+7,training,epoch7/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.919,1,
+7,training,epoch7/training/285-CuCl.vasp,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.403,0,
+7,training,epoch7/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.863,1,
+8,holdout,epoch8/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.96,1,
+8,training,epoch8/training/236-SnI.vasp,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.456,0,
+8,holdout,epoch8/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.997,1,
+8,holdout,epoch8/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.947,1,
+8,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+8,holdout,epoch8/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.909,1,
+8,training,epoch8/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.45,0,
+8,training,epoch8/training/544-CuCl.vasp,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.407,0,
+8,training,epoch8/training/555-PbI.vasp,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.455,0,
+8,training,,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+8,training,epoch8/training/1-PbI.vasp,train-1-PbI,CCCC[NH3+],Pb,I,0.921,1,
+8,training,epoch8/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.451,0,
+8,training,epoch8/training/95-PbCl.vasp,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.46,0,
+8,training,epoch8/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.898,1,
+8,training,epoch8/training/330-PbCl.vasp,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.981,1,
+8,holdout,,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+8,training,epoch8/training/636-PbI.vasp,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.471,0,
+8,training,epoch8/training/797-PbBr.vasp,train-797-PbBr,[NH3+][C@@H]1CCCC[C@H]1[NH3+],Pb,Br,0.943,1,
+8,training,epoch8/training/463-PbI.vasp,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.44,0,
+8,training,epoch8/training/775-PbI.vasp,train-775-PbI,C[C@H]([NH3+])c1ccc(Br)cc1,Pb,I,0.902,1,
+8,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+8,training,epoch8/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.464,0,
+8,training,epoch8/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.965,1,
+8,training,epoch8/training/245-SnI.vasp,train-245-SnI,Cc1ccsc1-c1ccc(-c2sc(-c3ccc(CC[NH3+])s3)cc2C)s1,Sn,I,0.434,0,
+8,training,epoch8/training/112-PbCl.vasp,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.335,0,
+8,holdout,epoch8/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.214,0,
+8,holdout,,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+8,holdout,epoch8/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.985,1,
+8,training,epoch8/training/355-CdBr.vasp,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.401,0,
+8,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+8,training,epoch8/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.254,0,
+8,holdout,,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+8,holdout,epoch8/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.947,1,
+8,training,epoch8/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.464,0,
+8,training,epoch8/training/285-CuCl.vasp,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.432,0,
+8,training,epoch8/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.922,1,
+9,holdout,epoch9/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.98,1,
+9,training,epoch9/training/45-PbBr.vasp,train-45-PbBr,[NH3+]CCCCCCCCCC[NH3+],Pb,Br,0.473,0,
+9,holdout,epoch9/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.476,0,
+9,holdout,epoch9/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.44,0,
+9,holdout,epoch9/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.48,0,
+9,training,epoch9/training/25-PbI.vasp,train-25-PbI,CCCCCCCC[NH3+],Pb,I,0.453,0,
+9,training,epoch9/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.946,1,
+9,training,epoch9/training/565-SnI.vasp,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.452,0,
+9,training,epoch9/training/544-CuCl.vasp,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.429,0,
+9,training,epoch9/training/555-PbI.vasp,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.448,0,
+9,training,epoch9/training/172-PbI.vasp,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.461,0,
+9,training,epoch9/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.457,0,
+9,training,epoch9/training/95-PbCl.vasp,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.455,0,
+9,training,epoch9/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.432,0,
+9,training,epoch9/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.473,0,
+9,holdout,epoch9/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.435,0,
+9,training,epoch9/training/636-PbI.vasp,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.469,0,
+9,training,,train-797-PbBr,[NH3+][C@@H]1CCCC[C@H]1[NH3+],Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+9,training,epoch9/training/557-PbI.vasp,validation-557-PbI,COc1cccc2c(OCCCCCC[NH3+])cccc12,Pb,I,0.462,0,
+9,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+9,training,epoch9/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.982,1,
+9,training,epoch9/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.958,1,
+9,holdout,epoch9/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.944,1,
+9,holdout,,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+9,holdout,epoch9/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.495,0,
+9,training,epoch9/training/355-CdBr.vasp,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.898,1,
+9,training,epoch9/training/609-PbBr.vasp,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.926,1,
+9,holdout,epoch9/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.857,1,
+9,training,epoch9/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,1.0,1,
+9,holdout,,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+9,training,epoch9/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.471,0,
+9,training,epoch9/training/153-PbI.vasp,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.437,0,
+9,holdout,epoch9/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.975,1,
+9,training,epoch9/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.456,0,
+9,training,epoch9/training/285-CuCl.vasp,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.453,0,
+9,training,epoch9/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.412,0,
+10,holdout,epoch10/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.485,0,
+10,training,epoch10/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.46,0,
+10,training,epoch10/training/483-CuCl.vasp,train-483-CuCl,[NH3+]CC[NH3+],Cu,Cl,0.953,1,
+10,holdout,epoch10/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.475,0,
+10,holdout,epoch10/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.979,1,
+10,training,epoch10/training/736-SnI.vasp,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.45,0,
+10,training,epoch10/training/158-PbI.vasp,train-158-PbI,[NH3+]CCOc1ccc2c3cccc4cccc(c5cccc1c52)c43,Pb,I,0.952,1,
+10,holdout,epoch10/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.4,0,
+10,training,epoch10/training/25-PbI.vasp,train-25-PbI,CCCCCCCC[NH3+],Pb,I,0.456,0,
+10,training,epoch10/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.469,0,
+10,training,epoch10/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.457,0,
+10,training,epoch10/training/641-PbI.vasp,train-641-PbI,[NH3+]CCc1cc(Br)cc(Br)c1,Pb,I,0.458,0,
+10,training,epoch10/training/555-PbI.vasp,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.462,0,
+10,training,epoch10/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.439,0,
+10,training,epoch10/training/1-PbI.vasp,train-1-PbI,CCCC[NH3+],Pb,I,0.957,1,
+10,training,epoch10/training/95-PbCl.vasp,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.463,0,
+10,training,epoch10/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.892,1,
+10,training,epoch10/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.475,0,
+10,holdout,,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+10,training,epoch10/training/636-PbI.vasp,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.447,0,
+10,training,epoch10/training/463-PbI.vasp,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.426,0,
+10,holdout,epoch10/holdout/449-PbCl.vasp,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.92,1,
+10,training,epoch10/training/39-PbI.vasp,train-39-PbI,[NH3+]CCCCCCCC[NH3+],Pb,I,0.455,0,
+10,training,epoch10/training/131-SnI.vasp,train-131-SnI,[NH3+]Cc1ccccc1,Sn,I,0.469,0,
+10,training,epoch10/training/435-PbI.vasp,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.45,0,
+10,training,epoch10/training/112-PbCl.vasp,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.454,0,
+10,holdout,epoch10/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.262,0,
+10,holdout,epoch10/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.391,0,
+10,holdout,epoch10/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.956,1,
+10,holdout,epoch10/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.885,1,
+10,holdout,epoch10/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.926,1,
+10,training,epoch10/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.469,0,
+10,training,epoch10/training/153-PbI.vasp,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.445,0,
+10,holdout,epoch10/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.982,1,
+10,training,,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+10,training,epoch10/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.0,0,
+11,holdout,epoch11/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,1.0,1,
+11,training,epoch11/training/236-SnI.vasp,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.45,0,
+11,training,epoch11/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.935,1,
+11,training,epoch11/training/675-PbCl.vasp,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.0,0,
+11,holdout,epoch11/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,1.0,1,
+11,holdout,,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+11,training,epoch11/training/600-PbCl.vasp,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.434,0,
+11,holdout,epoch11/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.397,0,
+11,training,epoch11/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.454,0,
+11,training,epoch11/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.452,0,
+11,training,epoch11/training/565-SnI.vasp,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.924,1,
+11,training,epoch11/training/544-CuCl.vasp,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.434,0,
+11,training,epoch11/training/555-PbI.vasp,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.457,0,
+11,training,,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+11,training,epoch11/training/1-PbI.vasp,train-1-PbI,CCCC[NH3+],Pb,I,0.97,1,
+11,training,epoch11/training/95-PbCl.vasp,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.46,0,
+11,training,epoch11/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.475,0,
+11,training,epoch11/training/330-PbCl.vasp,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.466,0,
+11,holdout,epoch11/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.96,1,
+11,training,epoch11/training/557-PbI.vasp,validation-557-PbI,COc1cccc2c(OCCCCCC[NH3+])cccc12,Pb,I,0.45,0,
+11,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+11,training,epoch11/training/131-SnI.vasp,train-131-SnI,[NH3+]Cc1ccccc1,Sn,I,0.464,0,
+11,training,epoch11/training/245-SnI.vasp,train-245-SnI,Cc1ccsc1-c1ccc(-c2sc(-c3ccc(CC[NH3+])s3)cc2C)s1,Sn,I,0.462,0,
+11,training,epoch11/training/112-PbCl.vasp,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.475,0,
+11,holdout,epoch11/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.327,0,
+11,holdout,epoch11/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.243,0,
+11,holdout,epoch11/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.996,1,
+11,training,epoch11/training/355-CdBr.vasp,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.435,0,
+11,training,epoch11/training/609-PbBr.vasp,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.914,1,
+11,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+11,holdout,epoch11/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.419,0,
+11,training,epoch11/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.48,0,
+11,training,epoch11/training/153-PbI.vasp,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.457,0,
+11,holdout,epoch11/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.95,1,
+11,training,epoch11/training/221-PbI.vasp,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.459,0,
+11,training,epoch11/training/285-CuCl.vasp,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.439,0,
+12,holdout,,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+12,training,epoch12/training/45-PbBr.vasp,train-45-PbBr,[NH3+]CCCCCCCCCC[NH3+],Pb,Br,0.473,0,
+12,training,,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+12,training,epoch12/training/675-PbCl.vasp,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.453,0,
+12,holdout,epoch12/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.982,1,
+12,holdout,epoch12/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.949,1,
+12,training,epoch12/training/600-PbCl.vasp,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.445,0,
+12,training,epoch12/training/158-PbI.vasp,train-158-PbI,[NH3+]CCOc1ccc2c3cccc4cccc(c5cccc1c52)c43,Pb,I,0.44,0,
+12,holdout,epoch12/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.425,0,
+12,training,epoch12/training/25-PbI.vasp,train-25-PbI,CCCCCCCC[NH3+],Pb,I,0.456,0,
+12,training,epoch12/training/544-CuCl.vasp,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.427,0,
+12,training,epoch12/training/641-PbI.vasp,train-641-PbI,[NH3+]CCc1cc(Br)cc(Br)c1,Pb,I,0.45,0,
+12,training,epoch12/training/555-PbI.vasp,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.456,0,
+12,training,epoch12/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.454,0,
+12,training,epoch12/training/172-PbI.vasp,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.949,1,
+12,training,epoch12/training/70-PbBr.vasp,validation-70-PbBr,C#CCC[NH3+],Pb,Br,0.196,0,
+12,holdout,,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+12,training,epoch12/training/636-PbI.vasp,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.442,0,
+12,training,epoch12/training/88-PbBr.vasp,train-88-PbBr,[NH3+]C1CCC1,Pb,Br,0.464,0,
+12,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+12,training,epoch12/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.445,0,
+12,training,epoch12/training/39-PbI.vasp,train-39-PbI,[NH3+]CCCCCCCC[NH3+],Pb,I,0.955,1,
+12,training,epoch12/training/617-PbI.vasp,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.451,0,
+12,training,,train-245-SnI,Cc1ccsc1-c1ccc(-c2sc(-c3ccc(CC[NH3+])s3)cc2C)s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+12,holdout,epoch12/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.419,0,
+12,holdout,epoch12/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.407,0,
+12,holdout,epoch12/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.92,1,
+12,holdout,epoch12/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.415,0,
+12,training,epoch12/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.97,1,
+12,holdout,,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+12,training,epoch12/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.949,1,
+12,holdout,epoch12/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.973,1,
+12,training,epoch12/training/221-PbI.vasp,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.463,0,
+12,training,epoch12/training/807-PbBr.vasp,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.45,0,
+12,training,epoch12/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.931,1,
+12,training,epoch12/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.277,0,
+13,holdout,epoch13/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,1.0,1,
+13,training,epoch13/training/236-SnI.vasp,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.966,1,
+13,holdout,epoch13/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.953,1,
+13,holdout,epoch13/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.0,0,
+13,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+13,holdout,epoch13/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.427,0,
+13,training,epoch13/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.184,0,
+13,training,epoch13/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.407,0,
+13,training,epoch13/training/565-SnI.vasp,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.462,0,
+13,training,epoch13/training/555-PbI.vasp,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.461,0,
+13,training,epoch13/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.463,0,
+13,training,epoch13/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.461,0,
+13,training,epoch13/training/95-PbCl.vasp,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.468,0,
+13,training,epoch13/training/70-PbBr.vasp,validation-70-PbBr,C#CCC[NH3+],Pb,Br,0.957,1,
+13,training,epoch13/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.475,0,
+13,training,epoch13/training/330-PbCl.vasp,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.456,0,
+13,holdout,epoch13/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.282,0,
+13,training,epoch13/training/557-PbI.vasp,validation-557-PbI,COc1cccc2c(OCCCCCC[NH3+])cccc12,Pb,I,0.457,0,
+13,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+13,training,epoch13/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.0,0,
+13,training,epoch13/training/39-PbI.vasp,train-39-PbI,[NH3+]CCCCCCCC[NH3+],Pb,I,0.472,0,
+13,training,epoch13/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.922,1,
+13,training,epoch13/training/617-PbI.vasp,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.426,0,
+13,training,epoch13/training/435-PbI.vasp,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.457,0,
+13,holdout,epoch13/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.291,0,
+13,holdout,,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+13,holdout,epoch13/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.92,1,
+13,training,,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.0,0,no POSCAR in reply (empty or cut off)
+13,training,epoch13/training/609-PbBr.vasp,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.464,0,
+13,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+13,training,epoch13/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.988,1,
+13,holdout,epoch13/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.421,0,
+13,training,epoch13/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.974,1,
+13,holdout,epoch13/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.975,1,
+13,training,epoch13/training/807-PbBr.vasp,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.455,0,
+13,training,epoch13/training/285-CuCl.vasp,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.423,0,
+14,holdout,epoch14/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,1.0,1,
+14,training,epoch14/training/45-PbBr.vasp,train-45-PbBr,[NH3+]CCCCCCCCCC[NH3+],Pb,Br,0.475,0,
+14,training,epoch14/training/236-SnI.vasp,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.915,1,
+14,training,epoch14/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.91,1,
+14,training,epoch14/training/483-CuCl.vasp,train-483-CuCl,[NH3+]CC[NH3+],Cu,Cl,0.96,1,
+14,holdout,epoch14/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.985,1,
+14,holdout,epoch14/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.87,1,
+14,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+14,training,epoch14/training/600-PbCl.vasp,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.457,0,
+14,holdout,epoch14/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.92,1,
+14,training,epoch14/training/25-PbI.vasp,train-25-PbI,CCCCCCCC[NH3+],Pb,I,0.425,0,
+14,training,epoch14/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.45,0,
+14,training,epoch14/training/565-SnI.vasp,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.45,0,
+14,training,,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+14,training,,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+14,training,epoch14/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.47,0,
+14,training,epoch14/training/330-PbCl.vasp,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.452,0,
+14,holdout,epoch14/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.884,1,
+14,training,epoch14/training/557-PbI.vasp,validation-557-PbI,COc1cccc2c(OCCCCCC[NH3+])cccc12,Pb,I,0.45,0,
+14,training,epoch14/training/775-PbI.vasp,train-775-PbI,C[C@H]([NH3+])c1ccc(Br)cc1,Pb,I,0.451,0,
+14,training,epoch14/training/88-PbBr.vasp,train-88-PbBr,[NH3+]C1CCC1,Pb,Br,0.46,0,
+14,holdout,epoch14/holdout/449-PbCl.vasp,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.413,0,
+14,training,epoch14/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.946,1,
+14,training,epoch14/training/131-SnI.vasp,train-131-SnI,[NH3+]Cc1ccccc1,Sn,I,0.452,0,
+14,training,epoch14/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.939,1,
+14,training,epoch14/training/435-PbI.vasp,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.451,0,
+14,training,,train-245-SnI,Cc1ccsc1-c1ccc(-c2sc(-c3ccc(CC[NH3+])s3)cc2C)s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+14,holdout,epoch14/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.447,0,
+14,holdout,,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+14,holdout,epoch14/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.972,1,
+14,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+14,training,epoch14/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.928,1,
+14,holdout,epoch14/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.943,1,
+14,holdout,epoch14/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.955,1,
+14,training,epoch14/training/221-PbI.vasp,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.449,0,
+14,training,epoch14/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.907,1,
+15,holdout,epoch15/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.96,1,
+15,training,,train-45-PbBr,[NH3+]CCCCCCCCCC[NH3+],Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,epoch15/training/675-PbCl.vasp,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.295,0,
+15,holdout,epoch15/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,1.0,1,
+15,holdout,epoch15/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.922,1,
+15,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,,train-158-PbI,[NH3+]CCOc1ccc2c3cccc4cccc(c5cccc1c52)c43,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+15,holdout,epoch15/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.962,1,
+15,training,epoch15/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.45,0,
+15,training,,train-641-PbI,[NH3+]CCc1cc(Br)cc(Br)c1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,epoch15/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.791,1,
+15,training,epoch15/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.303,0,
+15,holdout,,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,,validation-557-PbI,COc1cccc2c(OCCCCCC[NH3+])cccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,,train-775-PbI,C[C@H]([NH3+])c1ccc(Br)cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,epoch15/training/88-PbBr.vasp,train-88-PbBr,[NH3+]C1CCC1,Pb,Br,0.96,1,
+15,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+15,holdout,epoch15/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.865,1,
+15,holdout,,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+15,holdout,epoch15/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.951,1,
+15,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,epoch15/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.97,1,
+15,holdout,epoch15/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.961,1,
+15,training,epoch15/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.94,1,
+15,holdout,epoch15/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.977,1,
+15,training,epoch15/training/807-PbBr.vasp,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.983,1,
+15,training,epoch15/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.958,1,
+15,training,,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+15,training,epoch15/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.843,1,
+16,holdout,epoch16/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,1.0,1,
+16,holdout,epoch16/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.989,1,
+16,holdout,epoch16/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.931,1,
+16,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+16,training,,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+16,training,,train-158-PbI,[NH3+]CCOc1ccc2c3cccc4cccc(c5cccc1c52)c43,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+16,holdout,epoch16/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.447,0,
+16,training,,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+16,training,,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+16,training,,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+16,training,,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+16,training,epoch16/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.4,0,
+16,training,epoch16/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.978,1,
+16,training,epoch16/training/330-PbCl.vasp,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.99,1,
+16,holdout,epoch16/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.447,0,
+16,training,epoch16/training/636-PbI.vasp,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.972,1,
+16,training,epoch16/training/797-PbBr.vasp,train-797-PbBr,[NH3+][C@@H]1CCCC[C@H]1[NH3+],Pb,Br,0.991,1,
+16,training,,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+16,training,epoch16/training/88-PbBr.vasp,train-88-PbBr,[NH3+]C1CCC1,Pb,Br,1.0,1,
+16,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+16,training,epoch16/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.937,1,
+16,training,epoch16/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,1.0,1,
+16,training,epoch16/training/435-PbI.vasp,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.387,0,
+16,training,epoch16/training/245-SnI.vasp,train-245-SnI,Cc1ccsc1-c1ccc(-c2sc(-c3ccc(CC[NH3+])s3)cc2C)s1,Sn,I,0.255,0,
+16,holdout,epoch16/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.409,0,
+16,holdout,epoch16/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.227,0,
+16,holdout,epoch16/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.9,1,
+16,training,epoch16/training/355-CdBr.vasp,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.187,0,
+16,holdout,epoch16/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.254,0,
+16,training,epoch16/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.923,1,
+16,holdout,,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+16,holdout,epoch16/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.958,1,
+16,training,,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+16,training,epoch16/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.98,1,
+16,training,epoch16/training/285-CuCl.vasp,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.847,1,
+16,training,epoch16/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.897,1,
+17,holdout,epoch17/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,1.0,1,
+17,training,epoch17/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.943,1,
+17,training,epoch17/training/483-CuCl.vasp,train-483-CuCl,[NH3+]CC[NH3+],Cu,Cl,0.932,1,
+17,holdout,epoch17/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.258,0,
+17,holdout,epoch17/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.956,1,
+17,training,epoch17/training/736-SnI.vasp,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,
+17,holdout,epoch17/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.449,0,
+17,training,epoch17/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.436,0,
+17,training,,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+17,training,epoch17/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.397,0,
+17,training,epoch17/training/172-PbI.vasp,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.883,1,
+17,training,epoch17/training/1-PbI.vasp,train-1-PbI,CCCC[NH3+],Pb,I,0.428,0,
+17,training,epoch17/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.473,0,
+17,holdout,,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+17,training,,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+17,training,epoch17/training/463-PbI.vasp,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.432,0,
+17,training,,validation-557-PbI,COc1cccc2c(OCCCCCC[NH3+])cccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+17,training,epoch17/training/775-PbI.vasp,train-775-PbI,C[C@H]([NH3+])c1ccc(Br)cc1,Pb,I,0.405,0,
+17,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+17,training,epoch17/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.957,1,
+17,training,epoch17/training/39-PbI.vasp,train-39-PbI,[NH3+]CCCCCCCC[NH3+],Pb,I,0.922,1,
+17,training,epoch17/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.975,1,
+17,training,epoch17/training/435-PbI.vasp,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.237,0,
+17,training,,train-245-SnI,Cc1ccsc1-c1ccc(-c2sc(-c3ccc(CC[NH3+])s3)cc2C)s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+17,training,,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+17,holdout,epoch17/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.966,1,
+17,holdout,epoch17/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.44,0,
+17,holdout,epoch17/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.974,1,
+17,training,epoch17/training/355-CdBr.vasp,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.467,0,
+17,training,epoch17/training/609-PbBr.vasp,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.986,1,
+17,holdout,epoch17/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.403,0,
+17,training,epoch17/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.98,1,
+17,holdout,epoch17/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.94,1,
+17,holdout,epoch17/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.999,1,
+17,training,epoch17/training/807-PbBr.vasp,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.46,0,
+17,training,,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+18,holdout,epoch18/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,1.0,1,
+18,training,epoch18/training/45-PbBr.vasp,train-45-PbBr,[NH3+]CCCCCCCCCC[NH3+],Pb,Br,0.924,1,
+18,training,epoch18/training/236-SnI.vasp,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.452,0,
+18,training,epoch18/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.946,1,
+18,training,epoch18/training/483-CuCl.vasp,train-483-CuCl,[NH3+]CC[NH3+],Cu,Cl,0.986,1,
+18,training,epoch18/training/675-PbCl.vasp,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.25,0,
+18,holdout,epoch18/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.995,1,
+18,holdout,epoch18/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.952,1,
+18,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+18,training,,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+18,holdout,epoch18/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.93,1,
+18,training,epoch18/training/25-PbI.vasp,train-25-PbI,CCCCCCCC[NH3+],Pb,I,0.409,0,
+18,training,epoch18/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.455,0,
+18,training,,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+18,training,epoch18/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.42,0,
+18,training,epoch18/training/172-PbI.vasp,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.433,0,
+18,training,epoch18/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.0,0,
+18,training,epoch18/training/330-PbCl.vasp,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.431,0,
+18,holdout,,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+18,training,epoch18/training/636-PbI.vasp,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.925,1,
+18,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+18,training,epoch18/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.974,1,
+18,training,epoch18/training/39-PbI.vasp,train-39-PbI,[NH3+]CCCCCCCC[NH3+],Pb,I,0.905,1,
+18,training,,train-245-SnI,Cc1ccsc1-c1ccc(-c2sc(-c3ccc(CC[NH3+])s3)cc2C)s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+18,holdout,epoch18/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.939,1,
+18,holdout,,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+18,holdout,epoch18/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.974,1,
+18,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+18,holdout,,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+18,training,epoch18/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.962,1,
+18,training,epoch18/training/153-PbI.vasp,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.23,0,
+18,holdout,epoch18/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.473,0,
+18,training,,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+18,training,epoch18/training/807-PbBr.vasp,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.874,1,
+18,training,,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+18,training,epoch18/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.938,1,
+19,holdout,epoch19/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,1.0,1,
+19,training,,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+19,training,epoch19/training/403-CuCl.vasp,train-403-CuCl,[NH3+]CCCCC[NH3+],Cu,Cl,0.975,1,
+19,training,epoch19/training/675-PbCl.vasp,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.255,0,
+19,holdout,epoch19/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.98,1,
+19,holdout,epoch19/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.93,1,
+19,training,,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+19,holdout,epoch19/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.954,1,
+19,training,epoch19/training/25-PbI.vasp,train-25-PbI,CCCCCCCC[NH3+],Pb,I,0.88,1,
+19,training,epoch19/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.407,0,
+19,training,,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+19,training,,train-641-PbI,[NH3+]CCc1cc(Br)cc(Br)c1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+19,training,epoch19/training/555-PbI.vasp,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.257,0,
+19,training,epoch19/training/172-PbI.vasp,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.938,1,
+19,training,epoch19/training/1-PbI.vasp,train-1-PbI,CCCC[NH3+],Pb,I,0.92,1,
+19,training,epoch19/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.238,0,
+19,training,epoch19/training/330-PbCl.vasp,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.98,1,
+19,holdout,epoch19/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.426,0,
+19,training,epoch19/training/636-PbI.vasp,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.882,1,
+19,training,,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+19,training,epoch19/training/88-PbBr.vasp,train-88-PbBr,[NH3+]C1CCC1,Pb,Br,0.0,0,
+19,holdout,epoch19/holdout/449-PbCl.vasp,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.248,0,
+19,training,epoch19/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.972,1,
+19,training,epoch19/training/617-PbI.vasp,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.301,0,
+19,holdout,epoch19/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.918,1,
+19,holdout,epoch19/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.423,0,
+19,holdout,epoch19/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.871,1,
+19,training,epoch19/training/355-CdBr.vasp,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.936,1,
+19,holdout,epoch19/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.412,0,
+19,training,epoch19/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,0.465,0,
+19,holdout,epoch19/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.425,0,
+19,training,,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+19,holdout,epoch19/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.969,1,
+19,training,,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+19,training,epoch19/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.437,0,
+19,training,epoch19/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.421,0,
+20,holdout,epoch20/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,1.0,1,
+20,training,epoch20/training/483-CuCl.vasp,train-483-CuCl,[NH3+]CC[NH3+],Cu,Cl,0.45,0,
+20,holdout,epoch20/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.955,1,
+20,holdout,epoch20/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.971,1,
+20,training,epoch20/training/600-PbCl.vasp,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.265,0,
+20,holdout,epoch20/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.47,0,
+20,training,epoch20/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.48,0,
+20,training,epoch20/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.424,0,
+20,training,,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+20,training,epoch20/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.375,0,
+20,training,epoch20/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.412,0,
+20,training,,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+20,training,epoch20/training/307-FeCl.vasp,train-307-FeCl,CC[NH3+],Fe,Cl,0.323,0,
+20,training,epoch20/training/70-PbBr.vasp,validation-70-PbBr,C#CCC[NH3+],Pb,Br,0.973,1,
+20,training,epoch20/training/330-PbCl.vasp,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.99,1,
+20,holdout,,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+20,training,epoch20/training/463-PbI.vasp,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.412,0,
+20,training,epoch20/training/88-PbBr.vasp,train-88-PbBr,[NH3+]C1CCC1,Pb,Br,1.0,1,
+20,holdout,epoch20/holdout/449-PbCl.vasp,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.447,0,
+20,training,epoch20/training/39-PbI.vasp,train-39-PbI,[NH3+]CCCCCCCC[NH3+],Pb,I,0.462,0,
+20,training,epoch20/training/131-SnI.vasp,train-131-SnI,[NH3+]Cc1ccccc1,Sn,I,0.431,0,
+20,training,epoch20/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.943,1,
+20,training,epoch20/training/617-PbI.vasp,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.91,1,
+20,training,,train-245-SnI,Cc1ccsc1-c1ccc(-c2sc(-c3ccc(CC[NH3+])s3)cc2C)s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+20,training,epoch20/training/112-PbCl.vasp,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.441,0,
+20,holdout,epoch20/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.0,0,
+20,holdout,epoch20/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.435,0,
+20,holdout,epoch20/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.42,0,
+20,training,epoch20/training/609-PbBr.vasp,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.949,1,
+20,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+20,holdout,epoch20/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.425,0,
+20,training,epoch20/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.466,0,
+20,training,epoch20/training/153-PbI.vasp,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.226,0,
+20,holdout,epoch20/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.975,1,
+20,training,epoch20/training/807-PbBr.vasp,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.0,0,
+20,training,epoch20/training/12-MnCl.vasp,train-12-MnCl,CCC[NH3+],Mn,Cl,0.332,0,
+21,holdout,epoch21/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.96,1,
+21,training,epoch21/training/675-PbCl.vasp,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.256,0,
+21,holdout,epoch21/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.98,1,
+21,holdout,epoch21/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.961,1,
+21,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+21,training,,train-158-PbI,[NH3+]CCOc1ccc2c3cccc4cccc(c5cccc1c52)c43,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+21,holdout,epoch21/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.0,0,
+21,training,epoch21/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.902,1,
+21,training,epoch21/training/565-SnI.vasp,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.252,0,
+21,training,,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+21,training,,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+21,training,epoch21/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.419,0,
+21,training,epoch21/training/172-PbI.vasp,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.456,0,
+21,training,epoch21/training/1-PbI.vasp,train-1-PbI,CCCC[NH3+],Pb,I,0.934,1,
+21,training,epoch21/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.409,0,
+21,training,epoch21/training/95-PbCl.vasp,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.466,0,
+21,training,epoch21/training/70-PbBr.vasp,validation-70-PbBr,C#CCC[NH3+],Pb,Br,0.976,1,
+21,training,epoch21/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.954,1,
+21,holdout,epoch21/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.43,0,
+21,training,epoch21/training/797-PbBr.vasp,train-797-PbBr,[NH3+][C@@H]1CCCC[C@H]1[NH3+],Pb,Br,1.0,1,
+21,training,,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+21,training,epoch21/training/775-PbI.vasp,train-775-PbI,C[C@H]([NH3+])c1ccc(Br)cc1,Pb,I,0.435,0,
+21,training,epoch21/training/88-PbBr.vasp,train-88-PbBr,[NH3+]C1CCC1,Pb,Br,0.26,0,
+21,holdout,epoch21/holdout/449-PbCl.vasp,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.996,1,
+21,training,epoch21/training/39-PbI.vasp,train-39-PbI,[NH3+]CCCCCCCC[NH3+],Pb,I,0.9,1,
+21,training,,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+21,training,epoch21/training/112-PbCl.vasp,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.927,1,
+21,holdout,epoch21/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.0,0,
+21,holdout,epoch21/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.414,0,
+21,holdout,epoch21/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.176,0,
+21,holdout,epoch21/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.259,0,
+21,training,epoch21/training/653-PbCl.vasp,train-653-PbCl,C[NH+](C)CCC[NH3+],Pb,Cl,1.0,1,
+21,holdout,epoch21/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.441,0,
+21,holdout,epoch21/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.975,1,
+21,training,epoch21/training/807-PbBr.vasp,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.974,1,
+21,training,,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+22,holdout,epoch22/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,0.98,1,
+22,training,epoch22/training/45-PbBr.vasp,train-45-PbBr,[NH3+]CCCCCCCCCC[NH3+],Pb,Br,0.97,1,
+22,training,epoch22/training/483-CuCl.vasp,train-483-CuCl,[NH3+]CC[NH3+],Cu,Cl,0.954,1,
+22,training,,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+22,holdout,epoch22/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.966,1,
+22,holdout,epoch22/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.95,1,
+22,training,,train-736-SnI,Cc1ccsc1-c1cc2sc3cc(-c4sc(-c5ccc(CC[NH3+])s5)cc4C)sc3c2s1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+22,holdout,epoch22/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.954,1,
+22,training,epoch22/training/25-PbI.vasp,train-25-PbI,CCCCCCCC[NH3+],Pb,I,0.426,0,
+22,training,epoch22/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.48,0,
+22,training,,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+22,training,epoch22/training/589-PbI.vasp,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.25,0,
+22,training,epoch22/training/172-PbI.vasp,train-172-PbI,[NH3+]CCc1ccccc1F,Pb,I,0.87,1,
+22,training,epoch22/training/1-PbI.vasp,train-1-PbI,CCCC[NH3+],Pb,I,0.447,0,
+22,training,epoch22/training/758-PbI.vasp,train-758-PbI,FC1(F)CC[NH2+]C1,Pb,I,0.88,1,
+22,training,epoch22/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.972,1,
+22,training,,validation-330-PbCl,[NH3+]Cc1cccc[nH+]1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+22,holdout,epoch22/holdout/623-PbCl.vasp,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.256,0,
+22,training,epoch22/training/636-PbI.vasp,train-636-PbI,Cc1ccc(C[NH3+])cc1,Pb,I,0.87,1,
+22,training,epoch22/training/463-PbI.vasp,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.427,0,
+22,holdout,epoch22/holdout/449-PbCl.vasp,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.479,0,
+22,training,epoch22/training/72-PbBr.vasp,train-72-PbBr,C=CCC[NH3+],Pb,Br,0.967,1,
+22,training,epoch22/training/136-PbBr.vasp,validation-136-PbBr,[NH3+]Cc1cccc[nH+]1,Pb,Br,0.986,1,
+22,training,epoch22/training/617-PbI.vasp,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.375,0,
+22,training,epoch22/training/112-PbCl.vasp,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.26,0,
+22,holdout,epoch22/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.95,1,
+22,holdout,epoch22/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.829,1,
+22,holdout,epoch22/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.46,0,
+22,training,epoch22/training/355-CdBr.vasp,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.452,0,
+22,holdout,epoch22/holdout/661-PbBr.vasp,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.408,0,
+22,holdout,epoch22/holdout/144-PbI.vasp,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.0,0,
+22,holdout,epoch22/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.969,1,
+22,training,epoch22/training/221-PbI.vasp,train-221-PbI,CCCCC(CC)C[NH3+],Pb,I,0.833,1,
+22,training,,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+22,training,epoch22/training/254-SnI.vasp,train-254-SnI,[NH3+]CCc1ccc(F)cc1,Sn,I,0.433,0,
+22,training,,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+23,holdout,epoch23/holdout/605-PbCl.vasp,train-605-PbCl,[NH3+]C[C@H]1CC[C@H](C[NH3+])CC1,Pb,Cl,1.0,1,
+23,training,epoch23/training/236-SnI.vasp,train-236-SnI,[NH3+]CC[NH+]1CCCCC1,Sn,I,0.948,1,
+23,training,epoch23/training/483-CuCl.vasp,train-483-CuCl,[NH3+]CC[NH3+],Cu,Cl,0.937,1,
+23,training,epoch23/training/675-PbCl.vasp,train-675-PbCl,[NH3+]CCCc1ccc(-c2cccs2)s1,Pb,Cl,0.443,0,
+23,holdout,epoch23/holdout/336-PbBr.vasp,train-336-PbBr,C[NH+](C)CCCC[NH3+],Pb,Br,0.96,1,
+23,holdout,epoch23/holdout/388-CuCl.vasp,train-388-CuCl,[NH3+]c1ccc[nH+]c1,Cu,Cl,0.934,1,
+23,training,,train-600-PbCl,C[NH2+]Cc1cccc(Br)c1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+23,holdout,epoch23/holdout/380-CuCl.vasp,train-380-CuCl,CCC[NH3+],Cu,Cl,0.463,0,
+23,training,epoch23/training/269-SnI.vasp,train-269-SnI,[NH3+]CCO,Sn,I,0.488,0,
+23,training,epoch23/training/175-PbI.vasp,validation-175-PbI,[NH3+]Cc1ccc(Br)cc1,Pb,I,0.445,0,
+23,training,,train-565-SnI,C[C@@H]([NH3+])c1ccccc1,Sn,I,0.0,0,no POSCAR in reply (empty or cut off)
+23,training,epoch23/training/544-CuCl.vasp,train-544-CuCl,C[C@H](C[NH3+])c1ccccc1,Cu,Cl,0.222,0,
+23,training,,train-641-PbI,[NH3+]CCc1cc(Br)cc(Br)c1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+23,training,epoch23/training/555-PbI.vasp,train-555-PbI,[NH3+]CCCCOc1cccc2ccccc12,Pb,I,0.223,0,
+23,training,,train-589-PbI,FC1(F)CC[NH2+]CC1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+23,training,epoch23/training/95-PbCl.vasp,train-95-PbCl,[NH3+]C1CCCC1,Pb,Cl,0.446,0,
+23,training,epoch23/training/345-PbBr.vasp,train-345-PbBr,[NH3+]CCCCCCCC[NH3+],Pb,Br,0.461,0,
+23,holdout,,train-623-PbCl,C1CC[NH2+]CC1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+23,training,epoch23/training/463-PbI.vasp,train-463-PbI,C[C@@H]([NH3+])c1ccc(Cl)cc1,Pb,I,0.427,0,
+23,holdout,,train-449-PbCl,[NH3+]CCc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+23,training,epoch23/training/131-SnI.vasp,train-131-SnI,[NH3+]Cc1ccccc1,Sn,I,0.98,1,
+23,training,epoch23/training/617-PbI.vasp,train-617-PbI,C[NH2+]c1cccc(F)c1,Pb,I,0.962,1,
+23,training,epoch23/training/435-PbI.vasp,train-435-PbI,[NH3+]C1CCC(F)(F)CC1,Pb,I,0.225,0,
+23,training,,train-112-PbCl,[NH3+]Cc1ccccc1,Pb,Cl,0.0,0,no POSCAR in reply (empty or cut off)
+23,holdout,epoch23/holdout/363-FeCl.vasp,train-363-FeCl,C[NH3+],Fe,Cl,0.947,1,
+23,holdout,epoch23/holdout/420-CuCl.vasp,validation-420-CuCl,[NH3+]c1ccc(-c2ccccc2)cc1,Cu,Cl,0.901,1,
+23,holdout,epoch23/holdout/77-PbI.vasp,train-77-PbI,[NH3+]CCCO,Pb,I,0.95,1,
+23,training,,train-355-CdBr,[NH3+]CC(F)F,Cd,Br,0.0,0,no POSCAR in reply (empty or cut off)
+23,training,epoch23/training/609-PbBr.vasp,validation-609-PbBr,[NH3+]Cc1cccs1,Pb,Br,0.992,1,
+23,holdout,,train-661-PbBr,CC(C[NH3+])c1ccccc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+23,holdout,,train-144-PbI,[NH3+]CCc1ccccc1,Pb,I,0.0,0,no POSCAR in reply (empty or cut off)
+23,training,epoch23/training/628-PbI.vasp,validation-628-PbI,[NH3+]CCc1cccc[nH+]1,Pb,I,0.839,1,
+23,training,epoch23/training/153-PbI.vasp,train-153-PbI,[NH3+]CCCOc1cccc2ccccc12,Pb,I,0.225,0,
+23,holdout,epoch23/holdout/397-CuBr.vasp,train-397-CuBr,[NH3+]CC[NH3+],Cu,Br,0.952,1,
+23,training,,train-807-PbBr,[NH3+]CCc1ccc(F)cc1,Pb,Br,0.0,0,no POSCAR in reply (empty or cut off)
+23,training,epoch23/training/285-CuCl.vasp,train-285-CuCl,[NH3+]CCc1ccccc1,Cu,Cl,0.424,0,
