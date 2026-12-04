@@ -1,4 +1,138 @@
-# Procept Foundry — Dataset Learning (static demo)
+# Learned prompt rules for 2D hybrid perovskite generation
+
+A language model with frozen weights writes a VASP 5 POSCAR for an n = 1 <100>
+2D hybrid perovskite from a spacer cation (SMILES), a B-site metal and an X-site
+halide. A gated loop learns a short list of prompt rules from the deductions of
+a deterministic checker (`sft_data/checker.py`). Nothing is trained or
+fine-tuned.
+
+Code: <https://github.com/michaelvega/dlt_final>
+
+## Headline result
+
+With `claude-sonnet-5-5` over 23 epochs, **mean checker reward on the 12-row
+holdout rose from 0.236 (epoch 1 rules) to 0.683 (epoch 22, final accepted
+rules)**. Valid structures rose from 1/12 to 7/12. The holdout is reused by the
+gate every epoch, so accepted rule sets are partly selected on it.
+
+## Setup
+
+Tested on macOS with Python 3.14.7 and Node.js 22.22.2 (Node 22.19 or newer is
+required). Run all commands from the top level of the extracted zip.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+npm install
+```
+
+## Reproduce the headline number (offline, no API key)
+
+```bash
+.venv/bin/python experiments/perovskite-rsi/reproduce_headline.py
+```
+
+Expected output:
+
+```
+epoch  1: holdout mean reward 0.236   valid 1/12   zero-score 7/12
+epoch 22: holdout mean reward 0.683   valid 7/12   zero-score 1/12
+```
+
+This re-scores the structures the model wrote during the run (`finalreps/`) with
+the checker. Replies that contained no POSCAR score 0.
+
+## Reproduce the report's tables, statistics and results figure (offline)
+
+```bash
+.venv/bin/python experiments/perovskite-rsi/reproduce_report.py
+```
+
+This re-scores every saved answer from all five runs and prints the no-rules
+baseline, the Sonnet holdout, outcome, loss and per-input tables, the Terra
+tools ablation with its p-values, the 10-epoch blocks and the best gate scores.
+It writes the results figure to `repro/results.png`. It takes under a minute on
+a multi-core laptop. Standard errors are the closed-form limit of the
+row bootstrap, so they can differ from a resampled estimate by about 0.001.
+
+## Tests and data preparation
+
+```bash
+npm test                 # unit tests and checker integration tests, no LLM calls
+npm run perovskite:csv   # rebuilds data/perovskite-sft.csv and perovskite-test.csv
+```
+
+## Rerun the experiments (paid API calls)
+
+LLM sampling is not deterministic and hosted models can change, so a rerun will
+not give the same numbers. The saved runs listed below are the record of the
+reported results.
+
+Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. For the GPT runs, add
+a line `OPENAI_API_KEY=...`. The commands write to `repro/` so the saved runs are
+not touched. A command without `--resume` deletes any database already at
+`DL_DB_PATH`.
+
+Claude Sonnet 5.5, 23 epochs, no tools (about $400):
+
+```bash
+DL_PROGRAMS=0 DL_DB_PATH=repro/sonnet/perovskite-rsi.db DL_EPOCHS=3 DL_CONCURRENCY=8 \
+  npm run perovskite
+DL_PROGRAMS=0 DL_DB_PATH=repro/sonnet/perovskite-rsi.db DL_EPOCHS=20 DL_CONCURRENCY=6 \
+  LLM_MAX_TOKENS=48000 LLM_TIMEOUT_MS=900000 npm run perovskite -- --resume
+```
+
+GPT-6.1 Terra, 50 epochs, with and without tools ($44.93 and $38.43 in the saved runs):
+
+```bash
+export DL_PROVIDER=openai LLM_MODEL=gpt-6.1-terra DL_EPOCHS=50
+export LLM_PRICE_IN_PER_M=1.00 LLM_PRICE_CACHED_IN_PER_M=0.05 LLM_PRICE_OUT_PER_M=5.00
+DL_DB_PATH=repro/terra-tools/perovskite-rsi.db npm run perovskite
+DL_PROGRAMS=0 DL_DB_PATH=repro/terra-notools/perovskite-rsi.db npm run perovskite
+unset DL_PROVIDER LLM_MODEL DL_EPOCHS LLM_PRICE_IN_PER_M LLM_PRICE_CACHED_IN_PER_M LLM_PRICE_OUT_PER_M
+```
+
+GPT-6 Luna (24 epochs, tools) and Qwen3.8-27B (8 epochs, tools), the two runs
+that stayed near zero. Qwen needs your own vLLM server serving
+`qwen3.8-27b-4bit` on port 8000, with its key in `.env` as `LOCAL_LLM_API_KEY`:
+
+```bash
+DL_PROVIDER=openai DL_EPOCHS=24 DL_DB_PATH=repro/luna/perovskite-rsi.db npm run perovskite
+DL_PROVIDER=local DL_EPOCHS=8 DL_DB_PATH=repro/qwen/perovskite-rsi.db npm run perovskite
+```
+
+Model-written tools are sandboxed with `sandbox-exec` on macOS only. On other
+systems they run unsandboxed, so use a container or VM for runs with tools.
+
+## Saved results
+
+| Path | Contents |
+|---|---|
+| [`experiments/perovskite-rsi/REPORT.md`](experiments/perovskite-rsi/REPORT.md) | Sonnet 5.5 run: per-epoch tables, final rules, logs and database alongside |
+| [`experiments/perovskite-rsi/REPORT-terra.md`](experiments/perovskite-rsi/REPORT-terra.md) | Terra runs, tools vs no tools, and the model comparison |
+| `experiments/perovskite-rsi/terra-tools/`, `terra-notools/` | Terra databases, logs, spend and final rules |
+| `finalreps/` | Every POSCAR from the Sonnet run, with rewards in `index.csv` |
+| `runs/` | Raw run directories, including the stopped Qwen3.8-27B and GPT-6 Luna runs |
+
+## Data and model checkpoints
+
+- **Checkpoints:** none. No model was trained or fine-tuned for these results;
+  the learned state is the rule text in `final-rules.json`.
+- **Data needed to reproduce:** all included. `sft_data/train.jsonl`,
+  `validation.jsonl` and `test_prompts.jsonl` hold the prepared inputs, and
+  `npm run perovskite:csv` converts them to the CSVs in `data/`. The checker
+  needs only `sft_data/checker_calibration.json`.
+- **Source data:** `sft_data/metadata.csv` lists each compound with its DOI, CIF
+  URL (2D perovskite database at `pdb.nmse-lab.ru`), split and the corrections
+  applied (`reconstruction` column).
+- **Not included:** the per-structure `sft_data/train_data/` POSCARs. They are
+  needed only to rebuild the checker calibration (`checker.py calibrate`) or the
+  evaluation references (`evaluate.py build-refs`), both of which are included
+  prebuilt.
+
+---
+
+# Procept Foundry — Dataset Learning (web demo)
 
 The **Dataset Learning** tab from Procept Foundry, extracted into a single-tool
 demo that runs **entirely in the browser** and deploys as static files to GitHub
@@ -175,7 +309,7 @@ the checker's groups are the rubric (weights = the checker's reward weights):
 `sterics` 10, `packing` 10.
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install numpy scipy networkx pymatgen ase rdkit
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 npm test                    # unit tests + the real checker on gold/bad structures, no LLM
 npm run perovskite:csv      # data/perovskite-sft.csv (train+validation inputs), perovskite-test.csv
 ANTHROPIC_API_KEY=... npm run perovskite   # DL_ROWS=60 DL_EPOCHS=3 by default

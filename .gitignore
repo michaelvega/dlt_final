@@ -36,3 +36,7 @@ sft_data/__pycache__/
 .venv/
 perovskite-rsi-summary.json
 perovskite-rsi.log
+
+# Output of reproduction commands
+repro/
+__pycache__/
