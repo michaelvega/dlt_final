@@ -1,0 +1,25 @@
+[perovskite] programs=on
+[perovskite] model=inkling-2-mini base=http://127.0.0.1:8000/v1 rows=60 epochs=2 concurrency=8
+[perovskite] db=/Users/silibama/Documents/dreambox2/runs/perovskite-inkling/perovskite-rsi.db
+[perovskite] uploaded 60 rows | holdout=12 pool=48
+[perovskite] === epoch 1 starting ===
+(node:30244) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly
+[llm] empty reply (thinking hit max_tokens); asking for the answer directly

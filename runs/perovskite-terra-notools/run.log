@@ -1,0 +1,273 @@
+[perovskite] programs=off
+[perovskite] model=gpt-6.1-terra base=https://api.openai.com/v1 rows=60 epochs=50 concurrency=8
+[perovskite] db=/Users/silibama/Documents/dreambox2/runs/perovskite-terra-notools/perovskite-rsi.db
+[perovskite] uploaded 60 rows | holdout=12 pool=48
+[perovskite] === epoch 1 starting ===
+(node:21032) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[perovskite] epoch 1 done (172s): accepted metric=0.446 prev=0.446 repairs=2 regressions=3 rules 0->3 edits=3
+[perovskite]   Gate PASSED: first ruleset (no prior holdout round)
+[perovskite]   spend so far: $0.46 of $100 (51 calls)
+[perovskite] === epoch 2 starting ===
+[perovskite] epoch 2 done (216s): accepted metric=0.413 prev=0.401 repairs=10 regressions=6 rules 3->3 edits=3
+[perovskite]   Gate PASSED: repairs=10, accuracy_drop=-0.0114
+[perovskite]   spend so far: $0.98 of $100 (102 calls)
+[perovskite] === epoch 3 starting ===
+[perovskite] epoch 3 done (248s): accepted metric=0.481 prev=0.421 repairs=7 regressions=3 rules 3->3 edits=3
+[perovskite]   Gate PASSED: repairs=7, accuracy_drop=-0.0602
+[perovskite]   spend so far: $1.65 of $100 (153 calls)
+[perovskite] === epoch 4 starting ===
+[perovskite] epoch 4 done (250s): accepted metric=0.484 prev=0.476 repairs=4 regressions=5 rules 3->3 edits=3
+[perovskite]   Gate PASSED: repairs=4, accuracy_drop=-0.0086
+[perovskite]   spend so far: $2.34 of $100 (204 calls)
+[perovskite] === epoch 5 starting ===
+[perovskite] epoch 5 done (230s): rejected metric=0.485 prev=0.540 repairs=5 regressions=6 rules 3->6 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0546 > 0.05
+[perovskite]   spend so far: $2.95 of $100 (255 calls)
+[perovskite] === epoch 6 starting ===
+[perovskite] epoch 6 done (242s): accepted metric=0.467 prev=0.461 repairs=6 regressions=4 rules 3->5 edits=2
+[perovskite]   Gate PASSED: repairs=6, accuracy_drop=-0.0051
+[perovskite]   spend so far: $3.64 of $100 (306 calls)
+[perovskite] === epoch 7 starting ===
+[perovskite] epoch 7 done (251s): accepted metric=0.549 prev=0.508 repairs=6 regressions=6 rules 5->5 edits=2
+[perovskite]   Gate PASSED: repairs=6, accuracy_drop=-0.0406
+[perovskite]   spend so far: $4.35 of $100 (357 calls)
+[perovskite] === epoch 8 starting ===
+[perovskite] epoch 8 done (263s): accepted metric=0.536 prev=0.546 repairs=7 regressions=6 rules 5->5 edits=3
+[perovskite]   Gate PASSED: repairs=7, accuracy_drop=0.0093
+[perovskite]   spend so far: $5.03 of $100 (408 calls)
+[perovskite] === epoch 9 starting ===
+[perovskite] epoch 9 done (267s): accepted metric=0.464 prev=0.507 repairs=5 regressions=9 rules 5->8 edits=3
+[perovskite]   Gate PASSED: repairs=5, accuracy_drop=0.0424
+[perovskite]   spend so far: $5.76 of $100 (459 calls)
+[perovskite] === epoch 10 starting ===
+[perovskite] epoch 10 done (250s): accepted metric=0.485 prev=0.443 repairs=8 regressions=6 rules 8->8 edits=3
+[perovskite]   Gate PASSED: repairs=8, accuracy_drop=-0.0413
+[perovskite]   spend so far: $6.50 of $100 (510 calls)
+[perovskite] === epoch 11 starting ===
+[perovskite] epoch 11 done (257s): rejected metric=0.436 prev=0.497 repairs=6 regressions=6 rules 8->8 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0611 > 0.05
+[perovskite]   spend so far: $7.28 of $100 (561 calls)
+[perovskite] === epoch 12 starting ===
+[perovskite] epoch 12 done (234s): accepted metric=0.454 prev=0.490 repairs=5 regressions=5 rules 8->9 edits=2
+[perovskite]   Gate PASSED: repairs=5, accuracy_drop=0.0353
+[perovskite]   spend so far: $7.99 of $100 (612 calls)
+[perovskite] === epoch 13 starting ===
+[perovskite] epoch 13 done (247s): accepted metric=0.411 prev=0.433 repairs=5 regressions=7 rules 9->9 edits=2
+[perovskite]   Gate PASSED: repairs=5, accuracy_drop=0.0220
+[perovskite]   spend so far: $8.73 of $100 (663 calls)
+[perovskite] === epoch 14 starting ===
+[perovskite] epoch 14 done (261s): accepted metric=0.513 prev=0.436 repairs=7 regressions=4 rules 9->12 edits=3
+[perovskite]   Gate PASSED: repairs=7, accuracy_drop=-0.0765
+[perovskite]   spend so far: $9.48 of $100 (714 calls)
+[perovskite] === epoch 15 starting ===
+[perovskite] epoch 15 done (231s): accepted metric=0.503 prev=0.476 repairs=7 regressions=6 rules 12->14 edits=3
+[perovskite]   Gate PASSED: repairs=7, accuracy_drop=-0.0263
+[perovskite]   spend so far: $10.23 of $100 (765 calls)
+[perovskite] === epoch 16 starting ===
+[perovskite] epoch 16 done (257s): accepted metric=0.580 prev=0.561 repairs=6 regressions=6 rules 14->14 edits=3
+[perovskite]   Gate PASSED: repairs=6, accuracy_drop=-0.0185
+[perovskite]   spend so far: $11.01 of $100 (816 calls)
+[perovskite] === epoch 17 starting ===
+[perovskite] epoch 17 done (244s): accepted metric=0.526 prev=0.560 repairs=3 regressions=4 rules 14->14 edits=3
+[perovskite]   Gate PASSED: repairs=3, accuracy_drop=0.0335
+[perovskite]   spend so far: $11.80 of $100 (867 calls)
+[perovskite] === epoch 18 starting ===
+[perovskite] programs=off
+[perovskite] model=gpt-6.1-terra LLM_PRICE_IN_PER_M=1.00 LLM_PRICE_CACHED_IN_PER_M=0.05 LLM_PRICE_OUT_PER_M=5.00 DL_BUDGET_USD=100 DL_PROVIDER=openai base=https://api.anthropic.com/v1 rows=60 epochs=33 concurrency=6
+[perovskite] db=/Users/silibama/Documents/dreambox2/runs/perovskite-terra-notools/perovskite-rsi.db
+[perovskite] === epoch 18 starting ===
+(node:43229) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[perovskite] epoch 18 ERROR: LLM returned 404: {"error":{"code":"not_found_error","message":"model: gpt-6.1-terra LLM_PRICE_IN_PER_M=1.00 LLM_PRICE_CACHED_IN_PER_M=0.05 LLM_PRICE_OUT_PER_M=5.00 DL_BUDGET_USD=100 DL_PROVIDER=openai","type":"invalid_request_error","param":null}}
+Error: LLM returned 404: {"error":{"code":"not_found_error","message":"model: gpt-6.1-terra LLM_PRICE_IN_PER_M=1.00 LLM_PRICE_CACHED_IN_PER_M=0.05 LLM_PRICE_OUT_PER_M=5.00 DL_BUDGET_USD=100 DL_PROVIDER=openai","type":"invalid_request_error","param":null}}
+    at chatCompletion (file:///Users/silibama/Documents/dreambox2/src/dataset-learning-v2/llm.js:229:21)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async withTimeout (file:///Users/silibama/Documents/dreambox2/src/dataset-learning-v2/llm.js:301:12)
+    at async guardedChatCompletion (file:///Users/silibama/Documents/dreambox2/src/dataset-learning-v2/llm.js:323:20)
+    at async runStudent (file:///Users/silibama/Documents/dreambox2/src/dataset-learning-v2/agents.js:117:22)
+    at async evaluateRow (file:///Users/silibama/Documents/dreambox2/src/dataset-learning-v2/engine.js:494:19)
+    at async file:///Users/silibama/Documents/dreambox2/src/dataset-learning-v2/engine.js:581:24
+    at async file:///Users/silibama/Documents/dreambox2/src/dataset-learning-v2/engine.js:110:24
+    at async Promise.all (index 1)
+    at async mapConcurrent (file:///Users/silibama/Documents/dreambox2/src/dataset-learning-v2/engine.js:113:3)
+[perovskite] === FINAL ===
+[perovskite] accepted taxonomy: epoch 17, 14 rule(s)
+  1. Construct an atom-mapped molecular graph with bond orders, charges, hydrogens and stereochemistry. Generate a Cartesian conformer using a molecular model when available; otherwise assemble local valence geometries in an internal-coordinate frame, closing rings as connected fragments and adjusting torsions rather than individual bonds. Verify each stereocenter using an ordered-neighbor signed volume tied to the input graph. Copy the entire conformer using transformations with positive determinant, then reconstruct each serialized periodic molecule and compare its mapped connectivity, hydrogen ownership, stereochemistry, bonded distances and angles with the source. Rebuild any failed conformer instead of moving isolated atoms.
+  2. Build the inorganic network independently and verify its periodic connectivity, coordination, stoichiometry and chemically plausible bond distances. Derive spacer multiplicity from charge balance, but separately test geometric feasibility: map every charged site to a compatible periodic interface and fit the molecular conformation and orientation to all sites simultaneously. If the fit or periodic contacts fail, search alternative conformations, interface registries and cell dimensions or expand the cell instead of stretching bonds. Reconstruct both subsystems together from periodic neighbors to detect incorrect assignments or unintended connections.
+  3. Treat packing as a constrained search over cell shape, layer spacing, conformations and relative placements. Estimate the allowed cell-volume range from composition and an appropriate occupied-volume or density model before choosing dimensions; then sample orientations, interdigitation, registry and, when needed, larger cells while preserving the inorganic network. For each candidate, calculate periodic pair distances and interface contacts using element-dependent reference ranges, and estimate free volume with a spatial probe or grid; compress and rearrange underfilled candidates without sacrificing molecular geometry or introducing overlaps. Recheck the serialized artifact, rejecting known serious violations rather than compensating for them with other improvements. If reliable tools or reference data are unavailable, use feasible approximate calculations, distinguish unchecked constraints from passed ones, and disclose remaining uncertainty with the best complete artifact.
+  4. When specialized tools are unavailable, build a complete provisional artifact using explicit atom indexing and connected fragments, but do not treat completeness as evidence of validity. Before replication, calculate distances and neighbor angles from the constructed coordinates, reconstruct candidate connectivity and hydrogen ownership, and compare them with the input graph and local valence geometry. Repair the conformer as a connected object when a check fails. Apply the same checks to serialized periodic copies and distinguish calculated results from assumptions or checks that could not be performed.
+  5. Use validation as feedback in a quantitative search, not merely as a final description. Estimate occupied volume from composition and element-dependent reference volumes, translate a plausible packing range into cell dimensions, and compare the resulting molecular extent with the available interface separation before placing copies. Vary conformations, tilt, registry and repeat size together; for each candidate enumerate periodic neighbors, including self-images, and test all charged-site contacts, nonbonded separations and spatial occupancy. Prioritize correct molecular identity and the removal of serious overlaps or self-connections before optimizing density; if compression creates contacts, rearrange whole molecules or expand the repeat rather than distort bonds. Retain the best complete candidate and report checks that remain unresolved.
+  6. Use molecular validation as a round trip: infer candidate bonds from periodic distances using element-specific ranges, assign bond orders and hydrogens under valence constraints, and compare the labeled graph with the input. Check hydrogen parentage, local geometry and stereochemistry. Treat mismatches or ambiguity as reasons to repair or replace a candidate, not as reasons to return no artifact; if verification remains impossible, retain the best complete candidate and identify the unresolved checks.
+  7. For each charged interaction site, derive permitted donor directions from its bonded neighbors and protonation geometry, including restricted motion in rings and conjugated groups. Enumerate compatible partner regions and their periodic images, then match the relative positions of all sites on an intact conformer to candidate partner sets. Test each proposed pose for both donor alignment and excessive proximity to every nearby atom; optimize allowed group rotations without changing connectivity. If simultaneous fitting fails, compare alternative conformations, assignments and repeats rather than independently moving the sites.
+  8. Use composition-based occupied volume and justified packing references to set a target interval for cell volume, then translate that interval into allowable layer separations for each candidate in-plane repeat. Search within those bounds by varying repeat shape, molecular orientation and registry together; enlarge the in-plane repeat when a molecule or its substituents cannot clear periodic images, and recompute the corresponding spacing rather than simply enlarging the volume. Measure periodic clearances and accessible voids after each change, applying justified contact ranges and margins. Reject known identity or severe contact failures, and treat unmeasured acceptance tests as unresolved.
+  9. Use a bounded repair loop driven by numerical checks on the actual serialized candidate. Before choosing a repeat, estimate occupied volume and the corresponding feasible cell dimensions, then test whether molecular poses and all charged-site assignments fit those dimensions simultaneously. Calculate periodic contacts, including self-images and contacts between subsystems, and measure spatial occupancy; use the implicated atoms and images to select changes in pose, conformation or cell shape. Recompute every affected constraint after each change, undo failed steps, and compare alternative registries and repeats rather than accepting a guessed spacing. Preserve the best complete candidate, explicitly reporting measured failures and unresolved tests.
+  10. For manual conformer construction, work in Cartesian coordinates from an indexed molecular graph. Fit each ring as a connected template, including shared edges and closure, before attaching substituents in local valence frames. At each attachment, generate all remaining bond directions together and assign hydrogens to their explicit parents; test their distances to competing atoms as well as their parent. Measure bonds, angles and unintended near-neighbors before replication, and rebuild the implicated fragment if any assignment is ambiguous. Transform and serialize only a checked conformer, then repeat the checks on the output.
+  11. When optimization tools are unavailable, use a reproducible small grid of cell shapes, spacing, molecular tilts and lateral offsets rather than a single guessed placement. Derive each spacing from a composition-based volume interval, and evaluate the actual periodic coordinates for every trial. Record the worst identity and contact violations, occupancy and empty-space estimates; retain alternatives with different repeat shapes when clearance and compactness conflict. Refine the most promising trials by changing whole-molecule poses and conformations, recomputing all affected checks, and return the best complete candidate with unmeasured constraints identified.
+  12. For coupled interaction sites, first construct feasible site-to-site vectors from candidate conformers and compare them with vectors between accessible periodic partner regions. Use these vector matches to propose whole-molecule orientations and interface assignments, then rotate donor groups within their local geometry and check all sites together. If no assignment fits the volume and contact bounds, alter conformation or repeat geometry rather than choosing spacing from molecular length alone.
+  13. For manual conformer construction, make an indexed bond-order, charge and hydrogen-parent table from the input graph. Lay out each connected ring system as a single fragment, enforcing every shared edge and closure, then attach branches in local valence frames. Place hydrogens from the remaining coordination directions rather than arbitrary offsets. Before replication, reconstruct the graph from distances and valence, compare every indexed bond and hydrogen parent with the table, and check local geometry and specified stereochemistry; rebuild any failing fragment and repeat the comparison after serialization.
+  14. For a small provisional periodic cell, perform a reproducible minimum check on the coordinates actually output: enumerate nearby lattice translations, calculate nonbonded distances with bonded pairs excluded, and estimate occupied-volume fraction and the largest empty probe region. Record the worst atom pairs and images alongside occupancy for each trial. If the cell is sparse and also has close contacts, redistribute and rotate intact molecules rather than uniformly expanding it; vary separation and lateral registry independently, then repeat all checks. Compare multiple trials with molecular identity and serious violations taking precedence, and retain the best complete artifact while marking unmeasured properties as unresolved.
+[perovskite] programs=off
+[perovskite] model=gpt-6.1-terra base=https://api.openai.com/v1 rows=60 epochs=33 concurrency=8
+[perovskite] db=/Users/silibama/Documents/dreambox2/runs/perovskite-terra-notools/perovskite-rsi.db
+[perovskite] === epoch 18 starting ===
+(node:43428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[perovskite] epoch 18 done (249s): rejected metric=0.488 prev=0.542 repairs=3 regressions=6 rules 14->14 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0536 > 0.05
+[perovskite]   spend so far: $12.58 of $100 (918 calls)
+[perovskite] === epoch 19 starting ===
+[perovskite] epoch 19 done (238s): rejected metric=0.451 prev=0.509 repairs=3 regressions=7 rules 14->14 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0586 > 0.05
+[perovskite]   spend so far: $13.34 of $100 (969 calls)
+[perovskite] === epoch 20 starting ===
+[perovskite] epoch 20 done (245s): accepted metric=0.526 prev=0.551 repairs=4 regressions=5 rules 14->14 edits=3
+[perovskite]   Gate PASSED: repairs=4, accuracy_drop=0.0251
+[perovskite]   spend so far: $14.07 of $100 (1020 calls)
+[perovskite] === epoch 21 starting ===
+[perovskite] epoch 21 done (254s): rejected metric=0.417 prev=0.479 repairs=4 regressions=5 rules 14->14 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0621 > 0.05
+[perovskite]   spend so far: $14.86 of $100 (1071 calls)
+[perovskite] === epoch 22 starting ===
+[perovskite] epoch 22 done (244s): rejected metric=0.417 prev=0.470 repairs=3 regressions=6 rules 14->17 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0536 > 0.05
+[perovskite]   spend so far: $15.57 of $100 (1122 calls)
+[perovskite] === epoch 23 starting ===
+[perovskite] epoch 23 done (244s): accepted metric=0.537 prev=0.515 repairs=8 regressions=6 rules 14->14 edits=3
+[perovskite]   Gate PASSED: repairs=8, accuracy_drop=-0.0220
+[perovskite]   spend so far: $16.28 of $100 (1173 calls)
+[perovskite] === epoch 24 starting ===
+[perovskite] epoch 24 done (219s): rejected metric=0.434 prev=0.558 repairs=3 regressions=8 rules 14->14 edits=2
+[perovskite]   Gate REJECTED: accuracy_drop=0.1239 > 0.05
+[perovskite]   spend so far: $17.02 of $100 (1224 calls)
+[perovskite] === epoch 25 starting ===
+[perovskite] epoch 25 done (255s): accepted metric=0.510 prev=0.540 repairs=5 regressions=7 rules 14->14 edits=3
+[perovskite]   Gate PASSED: repairs=5, accuracy_drop=0.0303
+[perovskite]   spend so far: $17.75 of $100 (1275 calls)
+[perovskite] === epoch 26 starting ===
+[perovskite] epoch 26 done (270s): accepted metric=0.496 prev=0.478 repairs=5 regressions=4 rules 14->14 edits=2
+[perovskite]   Gate PASSED: repairs=5, accuracy_drop=-0.0178
+[perovskite]   spend so far: $18.58 of $100 (1326 calls)
+[perovskite] === epoch 27 starting ===
+[perovskite] epoch 27 done (219s): rejected metric=0.442 prev=0.528 repairs=4 regressions=7 rules 14->14 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0858 > 0.05
+[perovskite]   spend so far: $19.32 of $100 (1377 calls)
+[perovskite] === epoch 28 starting ===
+[perovskite] epoch 28 done (226s): rejected metric=0.478 prev=0.531 repairs=6 regressions=8 rules 14->14 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0530 > 0.05
+[perovskite]   spend so far: $20.05 of $100 (1428 calls)
+[perovskite] === epoch 29 starting ===
+[perovskite] epoch 29 done (253s): rejected metric=0.446 prev=0.545 repairs=3 regressions=8 rules 14->14 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0991 > 0.05
+[perovskite]   spend so far: $20.77 of $100 (1479 calls)
+[perovskite] === epoch 30 starting ===
+[perovskite] epoch 30 done (234s): accepted metric=0.512 prev=0.531 repairs=8 regressions=7 rules 14->14 edits=3
+[perovskite]   Gate PASSED: repairs=8, accuracy_drop=0.0184
+[perovskite]   spend so far: $21.48 of $100 (1530 calls)
+[perovskite] === epoch 31 starting ===
+[perovskite] epoch 31 done (213s): accepted metric=0.525 prev=0.469 repairs=7 regressions=4 rules 14->14 edits=3
+[perovskite]   Gate PASSED: repairs=7, accuracy_drop=-0.0561
+[perovskite]   spend so far: $22.22 of $100 (1581 calls)
+[perovskite] === epoch 32 starting ===
+[perovskite] epoch 32 done (230s): accepted metric=0.496 prev=0.503 repairs=6 regressions=9 rules 14->16 edits=3
+[perovskite]   Gate PASSED: repairs=6, accuracy_drop=0.0073
+[perovskite]   spend so far: $22.99 of $100 (1632 calls)
+[perovskite] === epoch 33 starting ===
+[perovskite] epoch 33 done (264s): accepted metric=0.474 prev=0.442 repairs=6 regressions=5 rules 16->16 edits=3
+[perovskite]   Gate PASSED: repairs=6, accuracy_drop=-0.0322
+[perovskite]   spend so far: $23.86 of $100 (1683 calls)
+[perovskite] === epoch 34 starting ===
+[perovskite] epoch 34 done (257s): accepted metric=0.481 prev=0.452 repairs=7 regressions=5 rules 16->19 edits=3
+[perovskite]   Gate PASSED: repairs=7, accuracy_drop=-0.0292
+[perovskite]   spend so far: $24.67 of $100 (1734 calls)
+[perovskite] === epoch 35 starting ===
+[perovskite] epoch 35 done (232s): accepted metric=0.569 prev=0.521 repairs=7 regressions=5 rules 19->19 edits=3
+[perovskite]   Gate PASSED: repairs=7, accuracy_drop=-0.0479
+[perovskite]   spend so far: $25.50 of $100 (1785 calls)
+[perovskite] === epoch 36 starting ===
+[perovskite] epoch 36 done (236s): rejected metric=0.422 prev=0.521 repairs=2 regressions=7 rules 19->21 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0992 > 0.05
+[perovskite]   spend so far: $26.33 of $100 (1836 calls)
+[perovskite] === epoch 37 starting ===
+[perovskite] epoch 37 done (250s): accepted metric=0.536 prev=0.549 repairs=3 regressions=3 rules 19->19 edits=3
+[perovskite]   Gate PASSED: repairs=3, accuracy_drop=0.0130
+[perovskite]   spend so far: $27.15 of $100 (1887 calls)
+[perovskite] === epoch 38 starting ===
+[perovskite] epoch 38 done (252s): accepted metric=0.522 prev=0.495 repairs=7 regressions=4 rules 19->19 edits=3
+[perovskite]   Gate PASSED: repairs=7, accuracy_drop=-0.0274
+[perovskite]   spend so far: $28.01 of $100 (1938 calls)
+[perovskite] === epoch 39 starting ===
+[perovskite] epoch 39 done (258s): rejected metric=0.475 prev=0.561 repairs=3 regressions=7 rules 19->19 edits=3
+[perovskite]   Gate REJECTED: accuracy_drop=0.0861 > 0.05
+[perovskite]   spend so far: $28.84 of $100 (1989 calls)
+[perovskite] === epoch 40 starting ===
+[perovskite] epoch 40 done (276s): accepted metric=0.491 prev=0.511 repairs=4 regressions=5 rules 19->19 edits=3
+[perovskite]   Gate PASSED: repairs=4, accuracy_drop=0.0203
+[perovskite]   spend so far: $29.66 of $100 (2040 calls)
+[perovskite] === epoch 41 starting ===
+[perovskite] epoch 41 done (241s): accepted metric=0.484 prev=0.511 repairs=5 regressions=6 rules 19->19 edits=2
+[perovskite]   Gate PASSED: repairs=5, accuracy_drop=0.0271
+[perovskite]   spend so far: $30.53 of $100 (2091 calls)
+[perovskite] === epoch 42 starting ===
+[perovskite] epoch 42 done (264s): accepted metric=0.543 prev=0.471 repairs=5 regressions=4 rules 19->19 edits=3
+[perovskite]   Gate PASSED: repairs=5, accuracy_drop=-0.0717
+[perovskite]   spend so far: $31.39 of $100 (2142 calls)
+[perovskite] === epoch 43 starting ===
+[perovskite] epoch 43 done (269s): accepted metric=0.565 prev=0.531 repairs=7 regressions=4 rules 19->20 edits=3
+[perovskite]   Gate PASSED: repairs=7, accuracy_drop=-0.0345
+[perovskite]   spend so far: $32.27 of $100 (2193 calls)
+[perovskite] === epoch 44 starting ===
+[perovskite] epoch 44 done (268s): accepted metric=0.477 prev=0.517 repairs=3 regressions=4 rules 20->20 edits=3
+[perovskite]   Gate PASSED: repairs=3, accuracy_drop=0.0403
+[perovskite]   spend so far: $33.16 of $100 (2244 calls)
+[perovskite] === epoch 45 starting ===
+[perovskite] epoch 45 done (247s): accepted metric=0.540 prev=0.509 repairs=3 regressions=3 rules 20->21 edits=1
+[perovskite]   Gate PASSED: repairs=3, accuracy_drop=-0.0315
+[perovskite]   spend so far: $34.04 of $100 (2295 calls)
+[perovskite] === epoch 46 starting ===
+[perovskite] epoch 46 done (251s): accepted metric=0.495 prev=0.478 repairs=8 regressions=7 rules 21->21 edits=3
+[perovskite]   Gate PASSED: repairs=8, accuracy_drop=-0.0175
+[perovskite]   spend so far: $34.93 of $100 (2346 calls)
+[perovskite] === epoch 47 starting ===
+[perovskite] epoch 47 done (223s): accepted metric=0.562 prev=0.554 repairs=5 regressions=3 rules 21->21 edits=2
+[perovskite]   Gate PASSED: repairs=5, accuracy_drop=-0.0080
+[perovskite]   spend so far: $35.75 of $100 (2397 calls)
+[perovskite] === epoch 48 starting ===
+[perovskite] epoch 48 done (247s): accepted metric=0.519 prev=0.516 repairs=6 regressions=5 rules 21->21 edits=3
+[perovskite]   Gate PASSED: repairs=6, accuracy_drop=-0.0026
+[perovskite]   spend so far: $36.65 of $100 (2448 calls)
+[perovskite] === epoch 49 starting ===
+[perovskite] epoch 49 done (257s): accepted metric=0.503 prev=0.532 repairs=5 regressions=5 rules 21->24 edits=3
+[perovskite]   Gate PASSED: repairs=5, accuracy_drop=0.0290
+[perovskite]   spend so far: $37.55 of $100 (2499 calls)
+[perovskite] === epoch 50 starting ===
+[perovskite] epoch 50 done (246s): accepted metric=0.573 prev=0.564 repairs=4 regressions=4 rules 24->25 edits=2
+[perovskite]   Gate PASSED: repairs=4, accuracy_drop=-0.0085
+[perovskite]   spend so far: $38.43 of $100 (2550 calls)
+[perovskite] === FINAL ===
+[perovskite] accepted taxonomy: epoch 50, 25 rule(s)
+  1. Construct an indexed molecular graph with bond orders, charges, explicit hydrogen parents and specified stereochemistry. Generate a conformer with a molecular model when available, or assemble connected templates using bond-order-dependent lengths and valence angles, enforcing ring closures before adding branches and hydrogens. Make a table of measured bond lengths, neighbor angles, competing hydrogen contacts and signed stereocenter volumes; compare them with the graph and appropriate geometry references before making copies. Repair entire fragments and repeat the measurements when a check fails. Copy only through proper rotations and translations, then independently reconstruct and check each molecule from the serialized periodic coordinates. Mark unavailable comparisons as unresolved, not passed.
+  2. Build the charge-balanced inorganic network from coordination topology and reference bond distances. Before choosing a repeat, compare the conformer's projected footprint and interaction-site separations with periodic image clearances and available partner arrangements. Enumerate compatible poses and assignments for both interfaces; if none fit, increase the composition-preserving in-plane repeat and recompute the permitted layer spacing from an occupied-volume estimate. Place intact conformers by proper rotations and allowed torsions, then reconstruct the periodic network and molecular connectivity from the serialized coordinates, including contacts across subsystem boundaries. Repair the implicated placement or repeat when identity, coordination or clearance fails; do not treat an untested fit as feasible.
+  3. Make packing decisions from calculated feasibility rather than molecular length or a visually plausible cell. Estimate occupied volume from composition and a justified reference model, use a plausible packing interval to bound cell volume, and derive spacing bounds for each in-plane repeat. Generate multiple intact-molecule poses within those bounds, including tilted and interleaved arrangements, and evaluate the serialized coordinates with periodic neighbor distances, element-dependent contact limits and a spatial occupancy or probe estimate. Compare candidates first by molecular and network identity, then by serious contact violations and packing feasibility; do not trade a known severe failure for an improvement elsewhere. When constraints conflict, modify pose, conformation or repeat together and recalculate the affected measurements. If tools or references are unavailable, retain the best complete candidate while explicitly separating measured results from unresolved tests.
+  4. Treat construction, validation and selection as a dependent workflow rather than interchangeable alternatives. Before replication, embed the indexed, bond-order-aware graph and numerically resolve coupled ring closures, substituent attachments and all neighbor directions, including hydrogens; reconstruct the graph and repair the largest geometric or parentage discrepancies. Before selecting a serialized periodic candidate, calculate its cell volume relative to a justified composition-based occupied-volume estimate, its limiting contacts including self-images and interface contacts, and its spatial voids. Use the worst defect to make and remeasure a targeted alternative, preserving internal geometry. A complete but unmeasured candidate is only an unranked provisional fallback, not evidence that placement or packing is feasible; identify the blocked checks.
+  5. Use validation as feedback in a quantitative search, not merely as a final description. Estimate occupied volume from composition and element-dependent reference volumes, translate a plausible packing range into cell dimensions, and compare the resulting molecular extent with the available interface separation before placing copies. Vary conformations, tilt, registry and repeat size together; for each candidate enumerate periodic neighbors, including self-images, and test all charged-site contacts, nonbonded separations and spatial occupancy. Prioritize correct molecular identity and the removal of serious overlaps or self-connections before optimizing density; if compression creates contacts, rearrange whole molecules or expand the repeat rather than distort bonds. Retain the best complete candidate and report checks that remain unresolved.
+  6. Use molecular validation as a round trip: infer candidate bonds from periodic distances using element-specific ranges, assign bond orders and hydrogens under valence constraints, and compare the labeled graph with the input. Check hydrogen parentage, local geometry and stereochemistry. Treat mismatches or ambiguity as reasons to repair or replace a candidate, not as reasons to return no artifact; if verification remains impossible, retain the best complete candidate and identify the unresolved checks.
+  7. Construct interface placements from the geometry of the entire molecule rather than from isolated anchor points. Enumerate nearby periodic partner sites, use donor bond directions to generate candidate orientations, and align a rigid conformer to compatible sets of partners; for multiple charged sites, test their separation and directional constraints together. Rank placements first by intact molecular and network identity, then by the worst competing contact and interaction geometry. Adjust permitted torsions, registry or repeat when needed, and recheck all sites and periodic neighbors after each change.
+  8. Use composition-based occupied volume and justified packing references to set a target interval for cell volume, then translate that interval into allowable layer separations for each candidate in-plane repeat. Search within those bounds by varying repeat shape, molecular orientation and registry together; enlarge the in-plane repeat when a molecule or its substituents cannot clear periodic images, and recompute the corresponding spacing rather than simply enlarging the volume. Measure periodic clearances and accessible voids after each change, applying justified contact ranges and margins. Reject known identity or severe contact failures, and treat unmeasured acceptance tests as unresolved.
+  9. Use a bounded repair loop driven by numerical checks on the actual serialized candidate. Before choosing a repeat, estimate occupied volume and the corresponding feasible cell dimensions, then test whether molecular poses and all charged-site assignments fit those dimensions simultaneously. Calculate periodic contacts, including self-images and contacts between subsystems, and measure spatial occupancy; use the implicated atoms and images to select changes in pose, conformation or cell shape. Recompute every affected constraint after each change, undo failed steps, and compare alternative registries and repeats rather than accepting a guessed spacing. Preserve the best complete candidate, explicitly reporting measured failures and unresolved tests.
+  10. For manual construction, use an indexed graph to build and validate a reusable Cartesian conformer before generating periodic copies. Derive all neighbor vectors at each atom from a consistent local geometry, including hydrogens, and numerically check the resulting bond lengths, angles and competing parent assignments rather than relying on visual templates. Where checks fail, solve or relax the affected connected fragment and remeasure it before replication. After placement and serialization, independently infer connectivity across periodic boundaries and subsystem interfaces, comparing it with the input graph and framework; repair unintended attachments or ambiguous parentage before treating the candidate as chemically valid.
+  11. When a minimal repeat cannot accommodate the coupled molecular, interface and packing constraints, systematically compare larger composition-preserving repeats and distinct joint placements rather than forcing individual sites into place. For each trial derive the spacing from the occupied-volume estimate, fit intact conformers and interaction sites together, and calculate the limiting periodic contacts and voids. Change the implicated pose, conformation or cell and remeasure before selection. Rank candidates by molecular and network identity and severe failures before packing quality; retain an unverified candidate only as an explicitly provisional fallback.
+  12. Fit charged sites by searching whole-molecule poses and allowed conformations against partner sites jointly. For each proposed interaction, calculate both donor-to-partner and hydrogen-to-partner distances and the donor geometry, using justified lower and upper bounds; also check every competing nearby atom and periodic image. A favorable direction or short separation alone is not evidence of a feasible interaction. If any site fails, adjust the pose, conformation, assignment or repeat and recheck all sites together; identify unmeasured bounds as uncertain.
+  13. Construct the molecule from its indexed graph using a parameterized embedding and relaxation method when available. Otherwise solve connected ring systems jointly under bond, angle and closure constraints, attach branches in local frames and generate neighbor directions together. Establish the specified stereochemistry from ordered graph neighbors before placement. For every serialized copy, independently reconstruct its periodic geometry and verify each specified stereocenter against the input; correct any mismatch by rebuilding or applying a proper rigid transformation, not by accepting an unverified copy. Numerically check bonds, angles, competing attachments and valences, and repeat affected checks after repair.
+  14. For a manual packing search, save a complete candidate early and allocate effort to an executable comparison rather than an elaborate unmeasured layout. Compute its composition-based occupied-volume estimate and cell volume, identify the shortest periodic nonbonded contacts and obvious empty regions, and record the results. Create an alternative by changing the repeat, molecular pose or spacing indicated by the worst defect, keeping Cartesian fragment geometry intact; recalculate the same quantities on the serialized alternative. Compare identity and severe contact failures before occupancy, retain the better complete artifact, and state which measurements could not be made.
+  15. Derive an indexed atom-and-bond ledger from the input, including formal charges, closure bonds, hydrogen parents and stereochemical ordering. Construct each connected cycle system as a shared geometric constraint problem: use bond-order-dependent lengths and local angles, enforce every closure simultaneously, and attach substituents in the resulting local frames. Generate all neighboring hydrogen directions together, then relax the connected conformer while preserving connectivity and specified parity. Independently infer its bonds from coordinates and measure every local angle, hydrogen assignment and stereocenter before copying; rebuild the affected fragment when checks disagree. Repeat the comparison on each unwrapped serialized copy, including possible bonds to other fragments and images.
+  16. Make a space-filling starting candidate by deriving the cell volume from the composition and an explicit occupied-volume estimate, rather than adding independent end-to-end molecular lengths to the slab thickness. Place intact molecules at their interface anchors, use tilt, registry and interpenetration to fit them within the resulting spacing, and enumerate nearby periodic images before selecting the repeat. If the fit fails, change the pose, conformation or in-plane repeat while preserving the network and molecular geometry, recalculate the spacing and limiting contacts, and compare the resulting candidate with the original; distinguish a calculated estimate from a verified packing test.
+  17. Treat a complete output and a minimum executed validation loop as joint deliverables. First construct a composition-balanced periodic candidate using an explicit occupied-volume estimate to set its cell, then calculate basic bond geometry, periodic clearances and volume on those actual coordinates. Save that candidate, make a targeted alternative by changing the implicated geometry or placement, and remeasure before selecting between them. If specialized tools or reference values are unavailable, use transparent approximations and arithmetic, retain the best complete artifact, and distinguish computed results from checks that remain unresolved.
+  18. Translate stereochemical notation into an explicit ordered-neighbor parity constraint before assigning coordinates; account for notation traversal order, implicit neighbors and ring closures rather than assuming a particular signed-volume convention. Calibrate the sign against the same ordering used for coordinate measurement, and check every specified center independently after periodic unwrapping. Verify substituent attachment and hydrogen parentage by comparing the reconstructed labeled graph with the indexed input, including competing bonds across subsystem boundaries.
+  19. Make candidate selection an explicit feasibility decision on the serialized structure. Record the assigned interaction partners, limiting distances and angles, periodic nonbonded contacts, occupied-volume estimate and a spatial void measure for each trial. Reject a measured identity or serious contact failure rather than allowing an attractive cell dimension to compensate for it. If the available volume is excessive, alter molecular orientation, registry and cell dimensions together while preserving internal geometry and network connectivity; then recompute the coupled checks. Prefer a tested improvement over an untested layout, and label any remaining feasibility decision unresolved when its measurements are unavailable.
+  20. For a molecule with multiple interaction sites, compare their internal separation and directional flexibility with candidate partner arrangements on the same interface and across adjacent interfaces before choosing a placement. Use those geometric constraints to distinguish folded, extended and bridging poses, and search conformers and partner assignments jointly. If the minimal repeat admits no viable arrangement, change the repeat and recompute the partner geometry and packing bounds before placing copies; do not move individual charged groups independently.
+  21. Treat output construction as a staged, executable task: first save a complete parseable artifact, then check atom counts and charge balance, reconstructed periodic connectivity and local geometry, followed by closest nonbonded contacts and composition-relative occupancy. Use actual coordinates for each measurement. When the cell is too dilute, compute a revised volume from the occupied-volume estimate and a justified packing target; preserve Cartesian fragment and framework geometry while adjusting the cell and searching orientations and registries. If the revised cell introduces a collision or unintended bond, change the implicated pose or repeat and remeasure rather than accepting compression alone. Compare saved candidates by identity and severe defects before packing quality; return the best complete artifact, explicitly distinguishing calculated results from blocked checks.
+  22. When no molecular modeling package is available, formulate conformer construction as a numerical constraint problem over Cartesian coordinates: minimize deviations from reference bond lengths and angles, cycle closure errors and nonbonded overlaps, with a signed parity constraint for each specified stereocenter. Initialize from connected local frames, vary the affected coordinates iteratively, and generate hydrogens from the remaining valence directions; retain and remeasure the lowest-error solution before making copies. If the solver cannot run, perform the same adjustments on the most discrepant connected fragment and identify constraints not checked.
+  23. Turn packing estimates into a reproducible search rather than a single guessed layout. For each compatible repeat, derive the normal cell dimension from composition and a stated occupancy target, then generate placements by sweeping whole-molecule tilt, lateral registry and allowed torsions while fitting interaction sites jointly. Evaluate periodic contacts and occupancy on each serialized trial; if a larger footprint forces a larger repeat, recompute the normal dimension instead of retaining the former spacing. If approximate volume models disagree, test the resulting range of dimensions and treat systematic dilution as evidence to revise the estimate, not as a reason to keep the initial cell.
+  24. Under limited tools or time, save a complete candidate early, but treat it as a checkpoint rather than the end of the task. Apply the relevant construction and feasibility rules to the actual coordinates before selection: first resolve molecular identity and local geometry, then assess periodic contacts, interface compatibility and composition-relative occupancy together. Reserve effort for at least one measured, targeted revision and comparison; if execution is blocked, return the checkpoint only as an unranked fallback and identify the specific blocked checks.
+  25. Use failed feasibility checks to challenge the assumptions that generated a candidate, not merely to adjust its most obvious coordinate. Trace each defect to the coupled choices of conformer, repeat, placement and volume model; revise those choices together and test the same checks again. If a reference model is uncertain, compare plausible estimates and their resulting candidate cells rather than treating a single estimate as proof of feasibility. Preserve measured improvements and distinguish persistent failures from untested constraints.
